@@ -1,55 +1,60 @@
 # Patho-XAG
 
-Patho-XAG is our research project for colorectal histopathology image analysis. 
-The project is initially developed as part of our capstone study focusing on colorectal adenoma classification using the CAMEL dataset.
+Colorectal histopathology ROI classification on CAMEL. RQ1–RQ3 are complete; RQ4 is planned.
 
-## Current Research Scope
+| Question | Completed runs | Decision |
+|---|---|---|
+| RQ1 Input representation | 18 runs, 3 seeds | Whole ROI vs patches; partial layer4 fine-tuning and frozen resolutions |
+| RQ2 Aggregation | 25 runs, 5 seeds | Corrected TransMIL selected by mean validation AUROC |
+| RQ3 Encoders | 7 encoders × 5 seeds | Virchow2 selected by mean validation AUROC |
 
-At the current stage, we focus on:
+## Structure
 
-- Colorectal adenoma vs. normal classification
-- Whole-image vs. patch-based image representation
-- Multiple Instance Learning (MIL)
-- Comparison of MIL aggregation methods
-- Comparison of histopathology feature extractors
+- experiments/rq1..rq3: published experiment code and configs.
+- data/metadata/v2: canonical dedup manifest and frozen split.
+- notebooks: standalone Colab/Kaggle tools.
+- scripts/run_experiment.py: portable preparation and execution.
+- requirements: pinned environments per RQ.
+- tests: metadata, notebook and numerical checks.
+- docs: proposal, decisions, reproduction guide and reports.
+- third_party: upstream references and license notices.
+- outputs and codex_workspace: generated/private files, ignored.
 
-## Dataset
-We use the CAMEL dataset for the project.
+## Setup
 
-This is the colorectal adenoma dataset for "CAMEL: A Weakly Supervised Learning Framework for Histopathology Image Segmentation" (ICCV 2019). [Paper](http://arxiv.org/abs/1908.10555).
+Use Python 3.10–3.12 in a separate virtual environment:
 
-The dataset is hosted on [Google Drive](https://drive.google.com/drive/folders/1brr8CnU6ddzAYT157wkdXjbSzoiIDF9y) or [Baidu Drive](https://pan.baidu.com/s/1kk3rUgFkY7b3FX9g--w_5g) with password ```x2o5```
+```bash
+python -m venv .venv
+# Linux: source .venv/bin/activate
+# PowerShell: .\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements/rq3.txt
+```
 
-## Research Questions
-We proposed 3 following research questions:
+For CUDA 12.1, install matching wheels before the requirements:
 
-### RQ1 — Input Representation
+```bash
+python -m pip install torch==2.4.1 torchvision==0.19.1 --index-url https://download.pytorch.org/whl/cu121
+```
 
-Should colorectal histopathology ROIs be processed as whole images or divided into smaller patches?
+## Run
 
-### RQ2 — Patch Aggregation
+Obtain CAMEL images separately. The image root contains patches-0 through patches-5. Only the 14,401 canonical manifest rows are used.
 
-Which aggregation method best combines information from multiple patches for ROI-level classification?
+```bash
+python scripts/run_experiment.py rq3 --action prepare
+python scripts/run_experiment.py rq3 --action full --data /path/to/CAMEL_dedup --gpu 0
+```
 
-### RQ3 — Feature Extraction
+The prepare action is CPU-only and downloads no weights. Full training needs GPU and individually approved UNI/Virchow2 access. Never store tokens in Git. Read [reproduction](docs/reproduction.md) before running.
 
-Which feature extractor provides the most effective representation for colorectal adenoma classification?
+## Reports and tests
 
-## Project Structure
+[RQ1](docs/reports/rq1/RQ1_REPORT.md) · [RQ2](docs/reports/rq2/RQ2_REPORT.md) · [RQ3](docs/reports/rq3/RQ3_REPORT.md)
 
-```text
-Patho-XAG/
-├── configs/
-├── notebooks/
-├── scripts/
-├── src/
-│   ├── data/
-│   ├── models/
-│   ├── training/
-│   ├── evaluation/
-│   └── utils/
-├── outputs/
-├── tests/
-├── .gitignore
-├── README.md
-└── requirements.txt
+```bash
+python -m pip install -r requirements/dev.txt
+python -m unittest discover -s tests -v
+```
+
+See [decisions](docs/decisions.md) and [third-party notices](third_party/README.md). experiments/provenance.json records pre-portability source hashes. Raw images, features, model checkpoints and credentials are not distributed.

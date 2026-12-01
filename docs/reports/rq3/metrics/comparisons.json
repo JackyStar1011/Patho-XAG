@@ -1,0 +1,272 @@
+{
+  "efficientnetv2s_minus_resnet50_s42": {
+    "AUROC_difference": 0.00046499454743731405,
+    "WSI_bootstrap_CI95": [
+      -0.013549552917047064,
+      0.01554606967891081
+    ],
+    "paired_DeLong_p": 0.8884257137161741,
+    "DeLong_limitation": "ROIs within WSI are correlated; use WSI bootstrap CI as primary uncertainty"
+  },
+  "efficientnetv2s_minus_resnet50_s43": {
+    "AUROC_difference": -0.0034739367502727436,
+    "WSI_bootstrap_CI95": [
+      -0.015123951320043589,
+      0.010165651486763372
+    ],
+    "paired_DeLong_p": 0.2804708263399993,
+    "DeLong_limitation": "ROIs within WSI are correlated; use WSI bootstrap CI as primary uncertainty"
+  },
+  "efficientnetv2s_minus_resnet50_s44": {
+    "AUROC_difference": -0.005068702290076388,
+    "WSI_bootstrap_CI95": [
+      -0.013600886859533803,
+      0.006499983019934716
+    ],
+    "paired_DeLong_p": 0.1312602868981794,
+    "DeLong_limitation": "ROIs within WSI are correlated; use WSI bootstrap CI as primary uncertainty"
+  },
+  "efficientnetv2s_minus_resnet50_s45": {
+    "AUROC_difference": -0.0023677208287895546,
+    "WSI_bootstrap_CI95": [
+      -0.009380174339021188,
+      0.009720511522086007
+    ],
+    "paired_DeLong_p": 0.5000625344088994,
+    "DeLong_limitation": "ROIs within WSI are correlated; use WSI bootstrap CI as primary uncertainty"
+  },
+  "efficientnetv2s_minus_resnet50_s46": {
+    "AUROC_difference": -0.008693565976008788,
+    "WSI_bootstrap_CI95": [
+      -0.01801044044501831,
+      0.001721032483863316
+    ],
+    "paired_DeLong_p": 0.0034792469561441405,
+    "DeLong_limitation": "ROIs within WSI are correlated; use WSI bootstrap CI as primary uncertainty"
+  },
+  "swint_minus_resnet50_s42": {
+    "AUROC_difference": 0.004913413304252989,
+    "WSI_bootstrap_CI95": [
+      -0.012177025880071015,
+      0.023895425841370197
+    ],
+    "paired_DeLong_p": 0.18249645381578083,
+    "DeLong_limitation": "ROIs within WSI are correlated; use WSI bootstrap CI as primary uncertainty"
+  },
+  "swint_minus_resnet50_s43": {
+    "AUROC_difference": -0.010755070883315287,
+    "WSI_bootstrap_CI95": [
+      -0.02394121131929018,
+      0.0044366884561494405
+    ],
+    "paired_DeLong_p": 0.0052517311148586035,
+    "DeLong_limitation": "ROIs within WSI are correlated; use WSI bootstrap CI as primary uncertainty"
+  },
+  "swint_minus_resnet50_s44": {
+    "AUROC_difference": 0.0017962922573608875,
+    "WSI_bootstrap_CI95": [
+      -0.009127111627919019,
+      0.02243660373311219
+    ],
+    "paired_DeLong_p": 0.5752667013904085,
+    "DeLong_limitation": "ROIs within WSI are correlated; use WSI bootstrap CI as primary uncertainty"
+  },
+  "swint_minus_resnet50_s45": {
+    "AUROC_difference": -0.0012964013086150805,
+    "WSI_bootstrap_CI95": [
+      -0.010118977046796962,
+      0.0053306203159528415
+    ],
+    "paired_DeLong_p": 0.6889954854476479,
+    "DeLong_limitation": "ROIs within WSI are correlated; use WSI bootstrap CI as primary uncertainty"
+  },
+  "swint_minus_resnet50_s46": {
+    "AUROC_difference": -0.008755507088331616,
+    "WSI_bootstrap_CI95": [
+      -0.015493248497373161,
+      -0.0005296031755584012
+    ],
+    "paired_DeLong_p": 0.0034352219378449038,
+    "DeLong_limitation": "ROIs within WSI are correlated; use WSI bootstrap CI as primary uncertainty"
+  },
+  "convnextv2b_minus_resnet50_s42": {
+    "AUROC_difference": 0.0034085059978189447,
+    "WSI_bootstrap_CI95": [
+      -0.01178309088726999,
+      0.0151184700226874
+    ],
+    "paired_DeLong_p": 0.3181173538883688,
+    "DeLong_limitation": "ROIs within WSI are correlated; use WSI bootstrap CI as primary uncertainty"
+  },
+  "convnextv2b_minus_resnet50_s43": {
+    "AUROC_difference": -0.004960523446019716,
+    "WSI_bootstrap_CI95": [
+      -0.021093376712998803,
+      0.00393477828616494
+    ],
+    "paired_DeLong_p": 0.1046690609226709,
+    "DeLong_limitation": "ROIs within WSI are correlated; use WSI bootstrap CI as primary uncertainty"
+  },
+  "convnextv2b_minus_resnet50_s44": {
+    "AUROC_difference": -0.004560959651035867,
+    "WSI_bootstrap_CI95": [
+      -0.016558989748667974,
+      0.003819902133491387
+    ],
+    "paired_DeLong_p": 0.22038011046830674,
+    "DeLong_limitation": "ROIs within WSI are correlated; use WSI bootstrap CI as primary uncertainty"
+  },
+  "convnextv2b_minus_resnet50_s45": {
+    "AUROC_difference": -0.005979498364231173,
+    "WSI_bootstrap_CI95": [
+      -0.021463537130020603,
+      -0.00046377644620668255
+    ],
+    "paired_DeLong_p": 0.07872288280906675,
+    "DeLong_limitation": "ROIs within WSI are correlated; use WSI bootstrap CI as primary uncertainty"
+  },
+  "convnextv2b_minus_resnet50_s46": {
+    "AUROC_difference": -0.000362922573609481,
+    "WSI_bootstrap_CI95": [
+      -0.00907998352539743,
+      0.00926680724742132
+    ],
+    "paired_DeLong_p": 0.8987445119674391,
+    "DeLong_limitation": "ROIs within WSI are correlated; use WSI bootstrap CI as primary uncertainty"
+  },
+  "uni_minus_resnet50_s42": {
+    "AUROC_difference": 0.026713195201744755,
+    "WSI_bootstrap_CI95": [
+      0.014108115803891713,
+      0.04856964878840695
+    ],
+    "paired_DeLong_p": 2.5658314399843063e-12,
+    "DeLong_limitation": "ROIs within WSI are correlated; use WSI bootstrap CI as primary uncertainty"
+  },
+  "uni_minus_resnet50_s43": {
+    "AUROC_difference": 0.014962704471101596,
+    "WSI_bootstrap_CI95": [
+      0.005673100794311078,
+      0.03366387703479483
+    ],
+    "paired_DeLong_p": 9.197190391805837e-06,
+    "DeLong_limitation": "ROIs within WSI are correlated; use WSI bootstrap CI as primary uncertainty"
+  },
+  "uni_minus_resnet50_s44": {
+    "AUROC_difference": 0.022560523446019554,
+    "WSI_bootstrap_CI95": [
+      0.01477199762023924,
+      0.0435388334315059
+    ],
+    "paired_DeLong_p": 4.77185486493989e-12,
+    "DeLong_limitation": "ROIs within WSI are correlated; use WSI bootstrap CI as primary uncertainty"
+  },
+  "uni_minus_resnet50_s45": {
+    "AUROC_difference": 0.017417666303162438,
+    "WSI_bootstrap_CI95": [
+      0.009242567628764154,
+      0.03384163511442805
+    ],
+    "paired_DeLong_p": 3.5927765014753347e-07,
+    "DeLong_limitation": "ROIs within WSI are correlated; use WSI bootstrap CI as primary uncertainty"
+  },
+  "uni_minus_resnet50_s46": {
+    "AUROC_difference": 0.01831450381679378,
+    "WSI_bootstrap_CI95": [
+      0.01106992597586525,
+      0.037160036975093715
+    ],
+    "paired_DeLong_p": 6.994714391146927e-09,
+    "DeLong_limitation": "ROIs within WSI are correlated; use WSI bootstrap CI as primary uncertainty"
+  },
+  "virchow2_minus_resnet50_s42": {
+    "AUROC_difference": 0.03139367502726287,
+    "WSI_bootstrap_CI95": [
+      0.024364755580302898,
+      0.05602983704508166
+    ],
+    "paired_DeLong_p": 4.362052051726494e-17,
+    "DeLong_limitation": "ROIs within WSI are correlated; use WSI bootstrap CI as primary uncertainty"
+  },
+  "virchow2_minus_resnet50_s43": {
+    "AUROC_difference": 0.025081788440567077,
+    "WSI_bootstrap_CI95": [
+      0.01858525505399499,
+      0.045874065661798386
+    ],
+    "paired_DeLong_p": 3.6174347372595066e-14,
+    "DeLong_limitation": "ROIs within WSI are correlated; use WSI bootstrap CI as primary uncertainty"
+  },
+  "virchow2_minus_resnet50_s44": {
+    "AUROC_difference": 0.028340239912759024,
+    "WSI_bootstrap_CI95": [
+      0.019051232893053282,
+      0.05027820630044996
+    ],
+    "paired_DeLong_p": 3.1290304273632385e-16,
+    "DeLong_limitation": "ROIs within WSI are correlated; use WSI bootstrap CI as primary uncertainty"
+  },
+  "virchow2_minus_resnet50_s45": {
+    "AUROC_difference": 0.025746564885496204,
+    "WSI_bootstrap_CI95": [
+      0.014537990584045918,
+      0.04597550689264918
+    ],
+    "paired_DeLong_p": 4.108320007262262e-15,
+    "DeLong_limitation": "ROIs within WSI are correlated; use WSI bootstrap CI as primary uncertainty"
+  },
+  "virchow2_minus_resnet50_s46": {
+    "AUROC_difference": 0.025531079607415408,
+    "WSI_bootstrap_CI95": [
+      0.019991742552595955,
+      0.04388601334425737
+    ],
+    "paired_DeLong_p": 1.8970401684209246e-15,
+    "DeLong_limitation": "ROIs within WSI are correlated; use WSI bootstrap CI as primary uncertainty"
+  },
+  "phikonv2_minus_resnet50_s42": {
+    "AUROC_difference": 0.027843838604143967,
+    "WSI_bootstrap_CI95": [
+      0.01690669931716325,
+      0.050986325675986884
+    ],
+    "paired_DeLong_p": 1.1723201211278815e-14,
+    "DeLong_limitation": "ROIs within WSI are correlated; use WSI bootstrap CI as primary uncertainty"
+  },
+  "phikonv2_minus_resnet50_s43": {
+    "AUROC_difference": 0.019012431842966193,
+    "WSI_bootstrap_CI95": [
+      0.010787890149571771,
+      0.03802087274768735
+    ],
+    "paired_DeLong_p": 5.672388730633729e-09,
+    "DeLong_limitation": "ROIs within WSI are correlated; use WSI bootstrap CI as primary uncertainty"
+  },
+  "phikonv2_minus_resnet50_s44": {
+    "AUROC_difference": 0.021352235550708865,
+    "WSI_bootstrap_CI95": [
+      0.013865240755463326,
+      0.040041746766569096
+    ],
+    "paired_DeLong_p": 1.4025966251674191e-11,
+    "DeLong_limitation": "ROIs within WSI are correlated; use WSI bootstrap CI as primary uncertainty"
+  },
+  "phikonv2_minus_resnet50_s45": {
+    "AUROC_difference": 0.018610250817884477,
+    "WSI_bootstrap_CI95": [
+      0.011587995070746815,
+      0.03261633411395108
+    ],
+    "paired_DeLong_p": 1.2860001770388907e-08,
+    "DeLong_limitation": "ROIs within WSI are correlated; use WSI bootstrap CI as primary uncertainty"
+  },
+  "phikonv2_minus_resnet50_s46": {
+    "AUROC_difference": 0.017749182115594286,
+    "WSI_bootstrap_CI95": [
+      0.011942256707296827,
+      0.03613890811013437
+    ],
+    "paired_DeLong_p": 1.7597032899848964e-08,
+    "DeLong_limitation": "ROIs within WSI are correlated; use WSI bootstrap CI as primary uncertainty"
+  }
+}

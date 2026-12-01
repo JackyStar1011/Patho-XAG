@@ -1,0 +1,62 @@
+{
+  "E1_mil_minus_whole_s42": {
+    "AUROC_difference": 0.013227480916030543,
+    "WSI_bootstrap_CI95": [
+      0.0073952729878641295,
+      0.026697346820085763
+    ],
+    "paired_DeLong_p": 0.00013732693827185212,
+    "DeLong_limitation": "ROIs within WSI are correlated; use WSI bootstrap CI as primary uncertainty"
+  },
+  "E1_mil_minus_whole_s43": {
+    "AUROC_difference": 0.0141417666303163,
+    "WSI_bootstrap_CI95": [
+      0.006777178622659552,
+      0.029047201989879045
+    ],
+    "paired_DeLong_p": 9.51112589354624e-05,
+    "DeLong_limitation": "ROIs within WSI are correlated; use WSI bootstrap CI as primary uncertainty"
+  },
+  "E1_mil_minus_whole_s44": {
+    "AUROC_difference": 0.014160087241003372,
+    "WSI_bootstrap_CI95": [
+      0.007072489588815995,
+      0.029819006084105464
+    ],
+    "paired_DeLong_p": 7.05208316111441e-05,
+    "DeLong_limitation": "ROIs within WSI are correlated; use WSI bootstrap CI as primary uncertainty"
+  },
+  "leading_s42": {
+    "config_a": "E2_whole_1280",
+    "config_b": "E2_mil_1280",
+    "AUROC_difference": 0.00448287895310806,
+    "WSI_bootstrap_CI95": [
+      -0.008438899764062485,
+      0.0201221622595739
+    ],
+    "paired_DeLong_p": 0.0777406466064745,
+    "DeLong_limitation": "ROIs within WSI are correlated; use WSI bootstrap CI as primary uncertainty"
+  },
+  "leading_s43": {
+    "config_a": "E2_whole_1280",
+    "config_b": "E2_mil_1280",
+    "AUROC_difference": 0.010996292257360984,
+    "WSI_bootstrap_CI95": [
+      -0.0009036454820556094,
+      0.022248532665229366
+    ],
+    "paired_DeLong_p": 0.0017860024519540313,
+    "DeLong_limitation": "ROIs within WSI are correlated; use WSI bootstrap CI as primary uncertainty"
+  },
+  "leading_s44": {
+    "config_a": "E2_whole_1280",
+    "config_b": "E2_mil_1280",
+    "AUROC_difference": -0.004683533260632533,
+    "WSI_bootstrap_CI95": [
+      -0.018801956335415225,
+      0.010755822067075812
+    ],
+    "paired_DeLong_p": 0.15427194313157794,
+    "DeLong_limitation": "ROIs within WSI are correlated; use WSI bootstrap CI as primary uncertainty"
+  }
+}
