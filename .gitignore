@@ -1,31 +1,41 @@
-# Dataset only
-src/data/CAMEL/
-
-# Model checkpoints
-checkpoints/
+# Local-only workspace. Never stage or publish this directory.
+/codex_workspace/
+/data/raw/
+/data/processed/
+/data/features/
+/data/weights/
+/outputs/
+/runs/
+/checkpoints/
+/mlruns/
+/src/data/CAMEL/
 *.pt
 *.pth
 *.ckpt
-
-# Outputs
-outputs/*
-!outputs/.gitkeep
-
-# Python
+*.h5
+*.hdf5
+*.npy
+*.npz
+*.zip
+*.tar
+*.tar.gz
+.venv/
+venv/
 __pycache__/
 *.py[cod]
 .pytest_cache/
-
-# Virtual environments
-.venv/
-venv/
-
-# IDE
+.ipynb_checkpoints/
+.env
+.env.*
+!.env.example
+rclone.conf
+*.pem
+*.key
+id_rsa
+id_ed25519
 .vscode/
 .idea/
-
-# Jupyter
-.ipynb_checkpoints/
-
-# Secrets
-.env
+~$*
+*.tmp
+*.log
+*.pid
