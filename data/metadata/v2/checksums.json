@@ -1,0 +1,14 @@
+{
+  "dedup_map.csv": "7a1a5adbae5bdc19f41fc1bbf5cbe7184190d0cca9baeb6db02c57806aa2079a",
+  "manifest.csv": "fb2d86a8c6862d21ace19903e894dd663e732118064eaaf48baf83518408289e",
+  "patches.csv.gz": "881d5b839526524ea1d83c80425bf1abcc69904da9d59cd7b79a5de8d213312e",
+  "summary.json": "d7714172befa7a73d739dc5f69d57c0324ca212c82c747014888613833844577",
+  "survey.csv": "d6916e99d6750cafeb3f7bdaf9c26354559c1dd8b0048d3927891528f15e6363",
+  "wsi_map.csv": "5b6827eb947b523c85ba2156f1432111ddadda7209c2143e3a7de7906581d25c",
+  "splits/frozen.json": "30d4f659771a1c26d2174f209fce2b286568541382b5027dea48aac46710b211",
+  "splits/source_wsi_split.csv": "105debfaef47abf2293d3caa858bf8f42f366afc7094c2ddc452579c5282bd07",
+  "splits/test.csv": "d92f70545e7ef43504f3a70de0896e98a8032edef9245986845b06bafb1bc575",
+  "splits/train.csv": "7c32b89f2cb7d2fb79a8e228e3bc48e3955e0a845f5bcbd7d19adf664250567f",
+  "splits/val.csv": "ea19ceac3dddeff809f24fca047a045d8eade3e9e97faaab3081eace5b029762",
+  "splits/wsi_split.csv": "105debfaef47abf2293d3caa858bf8f42f366afc7094c2ddc452579c5282bd07"
+}

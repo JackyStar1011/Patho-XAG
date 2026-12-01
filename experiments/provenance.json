@@ -1,0 +1,142 @@
+{
+  "experiments/rq1/code/common.py": {
+    "source": "codex_workspace\\rq1\\results\\code\\common.py",
+    "sha256_original": "4517dd8de15518b709b8b5fba77ca014af077a724881508159fe58f42ed426df"
+  },
+  "experiments/rq1/code/bags.py": {
+    "source": "codex_workspace\\rq1\\results\\code\\bags.py",
+    "sha256_original": "d5a584a412dc9677edee698070103d15492fa4a49abf8f6ecdd1c7c2f956cd88"
+  },
+  "experiments/rq1/code/models.py": {
+    "source": "codex_workspace\\rq1\\results\\code\\models.py",
+    "sha256_original": "1b0a3229279bf48dc248109954580335823c0e820ee984d2f6426728bb0207fe"
+  },
+  "experiments/rq1/code/train.py": {
+    "source": "codex_workspace\\rq1\\results\\code\\train.py",
+    "sha256_original": "4ea7006e22ed5a7d0c823a70b3e5293413ee489120364c9b9e0d1031ff881ace"
+  },
+  "experiments/rq1/code/encode.py": {
+    "source": "codex_workspace\\rq1\\results\\code\\encode.py",
+    "sha256_original": "1826f562411b7d13edc555dc2b4c4d047014d723e47b2f47847cddfa6edd3e08"
+  },
+  "experiments/rq1/code/prepare.py": {
+    "source": "codex_workspace\\rq1\\results\\code\\prepare.py",
+    "sha256_original": "62189d8caeca6aa3b4409a065d7926ec43afa3d7a55cbb456193e421ac1a5d51"
+  },
+  "experiments/rq1/code/evaluate.py": {
+    "source": "codex_workspace\\rq1\\results\\code\\evaluate.py",
+    "sha256_original": "f5baee907d3b09ff2706e42d1b57671f11abdd7a7f143a1fb1d75dfc79d7eca3"
+  },
+  "experiments/rq1/code/benchmark.py": {
+    "source": "codex_workspace\\rq1\\results\\code\\benchmark.py",
+    "sha256_original": "965ff64fc407adfa255c49bba3b7305bff0dfa786d999d66f57be89d5a302d9e"
+  },
+  "experiments/rq1/code/validate_runtime.py": {
+    "source": "codex_workspace\\rq1\\results\\code\\validate_runtime.py",
+    "sha256_original": "85ed714a61d2499e2048251a714bad91e339bd73e7a307dd842baa6a1f2f40fa"
+  },
+  "experiments/rq1/code/gpu_smoke.py": {
+    "source": "codex_workspace\\rq1\\results\\code\\gpu_smoke.py",
+    "sha256_original": "124b677c77455917069929b13d37849ac33b2d661009f9dd9d6b4611298edebd"
+  },
+  "experiments/rq1/code/check_report.py": {
+    "source": "codex_workspace\\rq1\\results\\code\\check_report.py",
+    "sha256_original": "8a8e3bf76cf80d7f4108eaf9e8c02567b4259aa1d62001197a0af2be587a8f16"
+  },
+  "experiments/rq2/code/common.py": {
+    "source": "codex_workspace\\rq2\\results\\code\\common.py",
+    "sha256_original": "876497cf97a045b41b0a0f55b4cbe9bbd08122ae03878e1b9ca3ef2b0006f51b"
+  },
+  "experiments/rq2/code/aggregators.py": {
+    "source": "codex_workspace\\rq2\\results\\code\\aggregators.py",
+    "sha256_original": "7fa28a19fa6f59b4ecdb90fb99ddc07e010563564e6f4e5401e9c003c14b1707"
+  },
+  "experiments/rq2/code/clam_official.py": {
+    "source": "codex_workspace\\rq2\\results\\code\\clam_official.py",
+    "sha256_original": "49bf637e4dc0f952d98cc2ebab0b48032653755cdf774eebca00469821a4c24e"
+  },
+  "experiments/rq2/code/nystrom_batched.py": {
+    "source": "codex_workspace\\rq2\\results\\code\\nystrom_batched.py",
+    "sha256_original": "83e0393408c743ce5bc025b96265a191771a311a9555576e66d09cf5dafa4950"
+  },
+  "experiments/rq2/code/transmil_adapted.py": {
+    "source": "codex_workspace\\rq2\\results\\code\\transmil_adapted.py",
+    "sha256_original": "acd63d5de3a14ae9798ce251225db3948e5df2ce557ab82664aa69b635d18c05"
+  },
+  "experiments/rq2/code/rq1_models.py": {
+    "source": "codex_workspace\\rq2\\results\\code\\rq1_models.py",
+    "sha256_original": "1b0a3229279bf48dc248109954580335823c0e820ee984d2f6426728bb0207fe"
+  },
+  "experiments/rq2/code/rq1_evaluate.py": {
+    "source": "codex_workspace\\rq2\\results\\code\\rq1_evaluate.py",
+    "sha256_original": "f5baee907d3b09ff2706e42d1b57671f11abdd7a7f143a1fb1d75dfc79d7eca3"
+  },
+  "experiments/rq2/code/train.py": {
+    "source": "codex_workspace\\rq2\\results\\code\\train.py",
+    "sha256_original": "a4356c610845ae9f640fa849d077eb1d3b4e532751141da485a6a12261d58493"
+  },
+  "experiments/rq2/code/prepare_cache.py": {
+    "source": "codex_workspace\\rq2\\results\\code\\prepare_cache.py",
+    "sha256_original": "92c1e53b23ddc1a1b3a2fa5793dafa7552ac6022a85ad380da829ab64a8c678a"
+  },
+  "experiments/rq2/code/report.py": {
+    "source": "codex_workspace\\rq2\\results\\code\\report.py",
+    "sha256_original": "cbd8c33c29df5c287114baf4ad5299b5f0eb8e1bac41773e82dc2c53f204dc1b"
+  },
+  "experiments/rq2/code/export_word.py": {
+    "source": "codex_workspace\\rq2\\results\\code\\export_word.py",
+    "sha256_original": "2c4e69870bcbc364e2bce963d21e2751d8eedd9f0037a8f446343a9ebc424980"
+  },
+  "experiments/rq2/code/checks.py": {
+    "source": "codex_workspace\\rq2\\results\\code\\checks.py",
+    "sha256_original": "135065e73c445bf95982dab52534a6a6ef2603386990e02950bf4e6845ed037a"
+  },
+  "experiments/rq3/code/common.py": {
+    "source": "codex_workspace\\rq3\\code\\common.py",
+    "sha256_original": "1f22584fb110a9183cfc1ba6d1ced9cc140f566c78d654a30902cc4395653d73"
+  },
+  "experiments/rq3/code/encoders.py": {
+    "source": "codex_workspace\\rq3\\code\\encoders.py",
+    "sha256_original": "69720c6d92a3f72143daffae0cdb3398da104c6888fb122a840d09bf9cc601c5"
+  },
+  "experiments/rq3/code/encode.py": {
+    "source": "codex_workspace\\rq3\\code\\encode.py",
+    "sha256_original": "df8b2e45f42ef191f90415870a4d478dd4f5195f7fb3e3b5e9f5d9c4fb20aa49"
+  },
+  "experiments/rq3/code/train.py": {
+    "source": "codex_workspace\\rq3\\code\\train.py",
+    "sha256_original": "c7a2389905dd935ebbfd15e8d6f7d9adbdaa5787283ab2b0dc73bad387a72cd6"
+  },
+  "experiments/rq3/code/transmil_adapted.py": {
+    "source": "codex_workspace\\rq3\\code\\transmil_adapted.py",
+    "sha256_original": "d68e3ebb01c53602f5b37fc339070098989728c5ffd6fcc21e4330c79c6da86e"
+  },
+  "experiments/rq3/code/nystrom_batched.py": {
+    "source": "codex_workspace\\rq3\\code\\nystrom_batched.py",
+    "sha256_original": "83e0393408c743ce5bc025b96265a191771a311a9555576e66d09cf5dafa4950"
+  },
+  "experiments/rq3/code/metrics.py": {
+    "source": "codex_workspace\\rq3\\code\\metrics.py",
+    "sha256_original": "394a7ce1204d423777cec46bae3d63138c59407f932589903d1ffc42a85fd87b"
+  },
+  "experiments/rq3/code/report.py": {
+    "source": "codex_workspace\\rq3\\code\\report.py",
+    "sha256_original": "be06d028cb980be7efda634301247e9a280a0e07116d7b28bf7d744de6ee38de"
+  },
+  "experiments/rq3/code/export_word.py": {
+    "source": "codex_workspace\\rq3\\code\\export_word.py",
+    "sha256_original": "2c4e69870bcbc364e2bce963d21e2751d8eedd9f0037a8f446343a9ebc424980"
+  },
+  "experiments/rq3/code/checks.py": {
+    "source": "codex_workspace\\rq3\\code\\checks.py",
+    "sha256_original": "7bd99f61fda0e7d850417deafaa79f7d951fe18dd9409fce13f4e8f3237cf8f9"
+  },
+  "experiments/rq3/code/tune.py": {
+    "source": "codex_workspace\\rq3\\code\\tune.py",
+    "sha256_original": "1e6703987fc09dfe2e76ca5feabe9ad907eaf0413da458d5803028bea7d81446"
+  },
+  "experiments/rq3/code/status.py": {
+    "source": "codex_workspace\\rq3\\code\\status.py",
+    "sha256_original": "1df5c5183703d54f800d71e5991d26d47a6c544e3b8614b2f371a1947b727289"
+  }
+}

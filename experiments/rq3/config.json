@@ -1,0 +1,70 @@
+{
+  "version": "rq3-native-v1",
+  "encoders": {
+    "resnet50": {
+      "backend": "torchvision",
+      "model": "resnet50",
+      "enum": "ResNet50_Weights",
+      "weights": "IMAGENET1K_V2",
+      "dim": 2048,
+      "pooling": "global_average_pool"
+    },
+    "efficientnetv2s": {
+      "backend": "torchvision",
+      "model": "efficientnet_v2_s",
+      "enum": "EfficientNet_V2_S_Weights",
+      "weights": "IMAGENET1K_V1",
+      "dim": 1280,
+      "pooling": "global_average_pool"
+    },
+    "swint": {
+      "backend": "torchvision",
+      "model": "swin_t",
+      "enum": "Swin_T_Weights",
+      "weights": "IMAGENET1K_V1",
+      "dim": 768,
+      "pooling": "final_norm_global_average_pool"
+    },
+    "convnextv2b": {
+      "backend": "timm",
+      "repo": "timm/convnextv2_base.fcmae_ft_in22k_in1k",
+      "dim": 1024,
+      "pooling": "native_pre_logits"
+    },
+    "uni": {
+      "backend": "timm",
+      "repo": "MahmoodLab/UNI",
+      "dim": 1024,
+      "pooling": "CLS"
+    },
+    "virchow2": {
+      "backend": "timm",
+      "repo": "paige-ai/Virchow2",
+      "dim": 2560,
+      "pooling": "CLS_concat_mean_patch_exclude_4_registers"
+    },
+    "phikonv2": {
+      "backend": "transformers",
+      "repo": "owkin/phikon-v2",
+      "dim": 1024,
+      "pooling": "CLS"
+    }
+  },
+  "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46
+  ],
+  "amp": false,
+  "batch_train": 64,
+  "epochs": 50,
+  "patience": 10,
+  "lr": 0.0001,
+  "weight_decay": 0.0001,
+  "comparison_baseline": "resnet50",
+  "comparison_policy": "six predefined paired comparisons per seed; WSI bootstrap CI primary; DeLong exploratory unadjusted",
+  "manifest_sha256": "fb2d86a8c6862d21ace19903e894dd663e732118064eaaf48baf83518408289e",
+  "split_sha256": "30d4f659771a1c26d2174f209fce2b286568541382b5027dea48aac46710b211"
+}

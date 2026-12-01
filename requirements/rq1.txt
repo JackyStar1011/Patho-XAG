@@ -1,0 +1,2 @@
+-r base.txt
+mlflow-skinny==2.17.2

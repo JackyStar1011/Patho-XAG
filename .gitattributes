@@ -1,0 +1,12 @@
+* text=auto
+*.py text eol=lf
+*.sh text eol=lf
+*.md text eol=lf
+*.ipynb text eol=lf
+*.docx binary
+*.png binary
+*.gz binary
+# Canonical checksums and upstream source hashes require byte identity.
+data/metadata/v2/** -text -whitespace
+third_party/** -text -whitespace
+experiments/rq2/code/clam_official.py -text -whitespace

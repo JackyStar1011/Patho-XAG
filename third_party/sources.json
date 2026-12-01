@@ -1,0 +1,31 @@
+{
+  "clam_official.py": {
+    "url": "https://raw.githubusercontent.com/mahmoodlab/CLAM/master/models/model_clam.py",
+    "sha256": "49bf637e4dc0f952d98cc2ebab0b48032653755cdf774eebca00469821a4c24e"
+  },
+  "transmil_official.py": {
+    "url": "https://raw.githubusercontent.com/szc19990412/TransMIL/main/models/TransMIL.py",
+    "sha256": "899959e8e80665e7c804438415efce68f54345690961ffe6761f7a2ec2c053c8"
+  },
+  "nystrom_attention.py": {
+    "url": "https://raw.githubusercontent.com/lucidrains/nystrom-attention/main/nystrom_attention/nystrom_attention.py",
+    "sha256": "d8097df3c0e7dfd637d54cc3fb0c9fda6c62a0c168767cbe2095621e889a9f2b"
+  },
+  "CLAM_LICENSE": {
+    "url": "https://raw.githubusercontent.com/mahmoodlab/CLAM/master/LICENSE.md",
+    "sha256": "0e1372769c3ea4ce2a8fb0955a02adf8e88d1804c6143518dee9f969eb0911f7"
+  },
+  "TransMIL_LICENSE": {
+    "url": "https://raw.githubusercontent.com/szc19990412/TransMIL/main/LICENSE",
+    "status": "License file not found at checked paths; retain upstream attribution"
+  },
+  "Nystrom_LICENSE": {
+    "url": "https://raw.githubusercontent.com/lucidrains/nystrom-attention/main/LICENSE",
+    "sha256": "fe74654058fe2ba069808dbf36defd6e207baf8859f36366a6a3ceae5aa6ecc5"
+  },
+  "nystrom_batched.py": {
+    "derived_from": "nystrom_attention.py",
+    "change": "Per-bag pinv initializer; native single-bag behavior preserved",
+    "sha256": "83e0393408c743ce5bc025b96265a191771a311a9555576e66d09cf5dafa4950"
+  }
+}

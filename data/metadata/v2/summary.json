@@ -1,0 +1,16 @@
+{
+  "version": "dedup-v2",
+  "source_manifest_sha256": "a5c0c0e454e73f0e969b54e5d5c42815726893dbbfe502a273ac44e28776666c",
+  "source_audit_sha256": "ba62e106c061782cf1194f035b95415c98ec11e42600b40a1771aea7477dce81",
+  "rule": "lowest WSI ID, then filename, one ROI per pixel SHA256",
+  "source_roi": 15403,
+  "retained_roi": 14401,
+  "removed_roi": 1002,
+  "source_wsi": 177,
+  "retained_wsi": 173,
+  "normal": 5951,
+  "adenoma": 8450,
+  "smoke_test": false,
+  "run_roi": 14401,
+  "seed": 42
+}

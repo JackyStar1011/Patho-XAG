@@ -1,0 +1,22 @@
+{
+  "manifest_sha256": "fb2d86a8c6862d21ace19903e894dd663e732118064eaaf48baf83518408289e",
+  "source_manifest_sha256": "a5c0c0e454e73f0e969b54e5d5c42815726893dbbfe502a273ac44e28776666c",
+  "dedup_map_sha256": "7a1a5adbae5bdc19f41fc1bbf5cbe7184190d0cca9baeb6db02c57806aa2079a",
+  "mapping_sha256": "e78efdf7e82bcf30fa97f254f8b1e763efa7f98b2167da724bfa52fb754c1053",
+  "method": "WSI-level balanced candidate search",
+  "ratios": [
+    0.7,
+    0.15,
+    0.15
+  ],
+  "wsi_counts": [
+    121,
+    26,
+    26
+  ],
+  "seed": 42,
+  "trials": 5000,
+  "score": 0.0909398643380139,
+  "version": "split-v2",
+  "smoke_test": false
+}

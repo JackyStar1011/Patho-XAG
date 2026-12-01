@@ -1,0 +1,50 @@
+{
+  "version": "rq1-server-v1",
+  "weights": "ResNet50_Weights.IMAGENET1K_V2",
+  "whole_sizes": [
+    1280,
+    640,
+    320
+  ],
+  "patch_size": 256,
+  "grid": [
+    5,
+    5
+  ],
+  "feature_dim": 2048,
+  "augmentation": false,
+  "stain_normalization": "none",
+  "tissue_filter": false,
+  "mask": "all_true",
+  "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46
+  ],
+  "max_epochs": 50,
+  "patience": 10,
+  "lr_head": 0.0001,
+  "lr_layer4": 1e-05,
+  "weight_decay": 0.0001,
+  "batch_frozen": 64,
+  "effective_batch_finetune": 8,
+  "dropout": 0.25,
+  "hidden_dim": 512,
+  "attention_dim": 128,
+  "class_weight": null,
+  "scheduler": "cosine",
+  "threshold": "validation_youden",
+  "bootstrap": "WSI_cluster",
+  "bootstrap_samples": 2000,
+  "resize": "PIL_BILINEAR_E3_only",
+  "normalization": "ImageNet_mean_std",
+  "frozen_amp": false,
+  "finetune_amp": true,
+  "finetune_layers": [
+    "layer4"
+  ],
+  "batchnorm": "frozen_running_stats",
+  "shard_size": 32
+}
