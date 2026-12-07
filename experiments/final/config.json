@@ -1,0 +1,56 @@
+{
+  "version": "final-v1",
+  "encoder": "virchow2",
+  "aggregator": "transmil",
+  "seeds": [42, 43, 44, 45, 46],
+  "ensemble": "mean_logit_difference",
+  "reproduction_tolerance": 0.0001,
+  "bootstrap_samples": 2000,
+  "bootstrap_seed": 20261117,
+  "calibration": {
+    "method": "temperature_scaling",
+    "fit_split": "val",
+    "ece_bins": 15
+  },
+  "threshold": {
+    "target_sensitivity": 0.95
+  },
+  "uncertainty": {
+    "space": "logit_margin_around_threshold",
+    "target_coverage": 0.90
+  },
+  "tissue_gate": {
+    "survey": "HSV saturation Otsu per ROI, mean of 25 patch tissue ratios",
+    "candidates": [0.01, 0.02, 0.03, 0.05, 0.075, 0.10],
+    "min_error_ratio": 2.0,
+    "max_gated_fraction": 0.15,
+    "fallback": 0.05
+  },
+  "evidence_gate": {
+    "apply_to": "adenoma_predictions",
+    "min_verified": 1
+  },
+  "data_checks": {
+    "near_blank_levels": [0.02, 0.05, 0.10],
+    "near_duplicate_exclude_tissue_below": 0.05,
+    "near_duplicate_flag_cosine": [0.99, 0.995],
+    "near_duplicate_top_pairs": 30
+  },
+  "regression": {
+    "seed": 42,
+    "groups": {
+      "accept_adenoma_correct": 5,
+      "accept_normal_correct": 5,
+      "insufficient_tissue": 3,
+      "uncertain": 3,
+      "accepted_error": 2,
+      "no_verified_evidence": 2
+    },
+    "prob_tolerance": 0.001
+  },
+  "stain_ablation": {
+    "variants": ["macenko", "reinhard"],
+    "reference": "train ROI with mean tissue >= 0.6 whose median optical density is closest to the train median",
+    "reference_candidates": 200
+  }
+}
