@@ -85,8 +85,10 @@ def main():
         lines.append(f"| {r['method']} | {r['topk_background_share']:.3f} | {r['roi_background_share']:.3f} |")
     pg = res.get("pixel_gradcam")
     if pg:
+        frac = pg["mean_background_cam_fraction"]
         lines += ["", f"Grad-CAM trong patch ({pg['n_rois']} ROI, {pg['n_patches']} patch top-5): trung bình "
-                  f"{pg['mean_background_cam_fraction']:.3f} khối lượng bản đồ nằm trên điểm ảnh nền."]
+                  + (f"{frac:.3f}" if frac is not None else "không tính được")
+                  + " khối lượng bản đồ nằm trên điểm ảnh nền."]
     lines += ["", "Contact sheet 50 patch bằng chứng: `figures/contact_sheet_evidence.jpg`; gán nhãn trong "
               "`figures/contact_sheet_labels.csv` (cột nhan: " + ", ".join(cfg["shortcut_check"]["labels"]) + ") ở Phần G.", ""]
     if res["sigma_sensitivity"]:

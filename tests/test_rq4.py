@@ -108,8 +108,9 @@ class ResultFileTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
             path = R.result_path(d, "rois", "val", "image_x")
             self.assertFalse(R.is_done(path))
+            blurred = rng.normal(size=(25, 8)).astype(np.float32)
             R.save_npz(path, **R.pack_result(result), split=np.array("val"), label=np.array(1), wsi_id=np.array("000001"),
-                       tissue=np.ones(25))
+                       tissue=np.ones(25), blurred=blurred)
             self.assertTrue(R.is_done(path))
             back = R.unpack_result(path)
             self.assertEqual(back["roi_id"], "image_x")
@@ -117,6 +118,9 @@ class ResultFileTests(unittest.TestCase):
             np.testing.assert_array_equal(back["curves"]["X3"]["deletion"], curves["X3"]["deletion"])
             np.testing.assert_array_equal(back["per_seed"]["X4"], result["per_seed"]["X4"])
             self.assertEqual(str(back["extra"]["wsi_id"]), "000001")
+            self.assertNotIn("blurred", back["extra"])  # big array stays on disk unless asked for
+            with np.load(path) as z:
+                np.testing.assert_array_equal(z["blurred"], blurred)
             f = E.faithfulness(back, "X1")
             self.assertAlmostEqual(f["deletion_auc"], E.auc(curves["X1"]["deletion"]))
             np.savez(path, config_hash=np.array("0" * 64))  # result of another config is not trusted

@@ -56,6 +56,9 @@ python experiments/rq4/code/run_all.py --device cuda             # Phần F: to�
 | report | `report.py` | Báo cáo tiếng Việt | `summary/RQ4_REPORT.md` |
 
 Chạy lại đúng lệnh cũ khi bị ngắt: ROI đã xong (file `.npz` kèm mã băm của `config.json`) được bỏ qua.
+Mỗi file `rois/<split>/<roi>.npz` lưu cả 25 đặc trưng Virchow2 của các patch đã làm mờ (`blurred`, khoảng 0,25 MB),
+nên mọi phân tích lại sau lần chạy GPU (Phần G) chỉ cần TransMIL trên CPU. Trên máy thuê, ảnh val + test được chép
+từ Drive bằng `rclone copy --files-from` với danh sách do `list_images.py` tạo (4.350 ảnh, khoảng 10 GB).
 `--stages summarize figures report` chạy lại một vài bước. Đường dẫn lấy từ `experiments/final/local_paths.json`
 (`rq3_output`, `data`) hoặc `--rq3-output`, `--data`; thư mục kết quả `--output-root` (mặc định `outputs/rq4`,
 không vào Git). Trọng số Virchow2 chỉ được đọc từ bộ nhớ đệm Hugging Face (tải bằng `python -m pathoxag fetch-encoder`)

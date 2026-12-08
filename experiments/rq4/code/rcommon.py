@@ -227,8 +227,9 @@ def pack_result(result):
 
 
 def unpack_result(path):
+    """Result of one ROI without the stored blurred features (read those with np.load(path)["blurred"])."""
     with np.load(path) as z:
-        d = {k: z[k] for k in z.files}
+        d = {k: z[k] for k in z.files if k != "blurred"}
     methods = sorted(k[len("score_"):] for k in d if k.startswith("score_"))
     return dict(roi_id=str(d["roi_id"]), z_seed=d["z_seed"], prob_calibrated=float(d["prob_calibrated"]),
                 predicted_adenoma=bool(d["predicted_adenoma"]), p_predicted=float(d["p_predicted"]),

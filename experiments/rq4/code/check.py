@@ -93,7 +93,7 @@ def main():
     else:
         item("GPU", args.smoke, "none (CPU is fine for --smoke only)", warn=True)
     free = shutil.disk_usage(args.output_root).free / 1e9
-    need = 0.2 if args.smoke else 3.0
+    need = 0.2 if args.smoke else 5.0
     item("disk", free > need, f"{free:.0f} GB free in {args.output_root} (need about {need} GB)")
     item("device", True, args.device)
 

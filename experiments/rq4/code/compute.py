@@ -3,6 +3,7 @@
 Phases (default: all, in this order):
   main          val + test: original features from the RQ3 cache (checked against Phần B logits), each patch
                 blurred and re-encoded with Virchow2, then pathoxag.evidence.explain()  -> rois/<split>/<roi>.npz
+                (the blurred features are stored too, so later analyses need no GPU)
   sigma         same on a val sample with the other blur sigmas (sensitivity only)       -> sigma/<sigma>/<roi>.npz
   pixel         Grad-CAM inside each patch through Virchow2 for the illustrative cases and a test sample
                                                                                         -> pixel/test/<roi>.npz
@@ -68,9 +69,12 @@ def run_explain(args, ctx, kind, split, rois, sigma, log):
         result = E.explain(ctx["scorer"], features, blurred, roi, cfg["methods"]["X1"]["transmil_layer"],
                            cfg["faithfulness"]["random_orders"], cfg["faithfulness"]["random_seed"])
         meta = ctx["meta"].loc[roi]
+        # blurred: the 25 single-patch-blurred Virchow2 features, kept so that any later analysis of this run
+        # (Phần G) needs only TransMIL on a CPU, never Virchow2 or a GPU again (about 0.25 MB per ROI)
         R.save_npz(R.result_path(args.run_dir, kind, split, roi), **R.pack_result(result), split=np.array(split),
                    label=np.array(int(meta["label"])), wsi_id=np.array(str(meta["wsi_id"])), tissue=ctx["tissue"][roi],
-                   sigma=np.array(float(sigma)), seconds=np.array(time.perf_counter() - started))
+                   sigma=np.array(float(sigma)), seconds=np.array(time.perf_counter() - started),
+                   blurred=np.asarray(blurred, dtype=np.float32))
         progress.step()
 
 
