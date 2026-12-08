@@ -1,0 +1,37 @@
+{
+  "method": "temperature_scaling",
+  "fit_split": "val",
+  "temperature": 1.0184286001429521,
+  "ece_bins": 15,
+  "note": "Temperature scaling divides the ensemble logit by T; it does not change AUROC or ranking.",
+  "val": {
+    "before": {
+      "nll": 0.14467782237285148,
+      "brier": 0.03727176978034776,
+      "ece_top": 0.009861806303861863,
+      "ece_positive": 0.03106181536511092
+    },
+    "after": {
+      "nll": 0.14463642951625813,
+      "brier": 0.037292361510138594,
+      "ece_top": 0.010534812261377159,
+      "ece_positive": 0.03130614802417033
+    },
+    "n": 2165
+  },
+  "test": {
+    "before": {
+      "nll": 0.18337972802808927,
+      "brier": 0.054291209685776366,
+      "ece_top": 0.021162496065917195,
+      "ece_positive": 0.02538232295335965
+    },
+    "after": {
+      "nll": 0.18287467813114322,
+      "brier": 0.05418280306081343,
+      "ece_top": 0.024521332556119237,
+      "ece_positive": 0.023721975612075664
+    },
+    "n": 2185
+  }
+}

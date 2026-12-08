@@ -1,0 +1,90 @@
+{
+  "version": "decision-v1",
+  "rule": {
+    "temperature": 1.0184286001429521,
+    "threshold": 0.4033681492655724,
+    "delta_logit": 2.0414118737846554,
+    "tissue_min": 0.05,
+    "evidence": {
+      "enabled": false,
+      "apply_to": "adenoma_predictions",
+      "min_verified": 1
+    }
+  },
+  "uncertain_band_probability": [
+    0.08070085099119924,
+    0.838885817605856
+  ],
+  "order": [
+    "insufficient_tissue",
+    "uncertain",
+    "no_verified_evidence"
+  ],
+  "evidence_status": "pending: rerun with --evidence-dir after TV2's RQ4",
+  "sources": {
+    "calibration": "b55e4baf3d74d3ae82c9e066c350907bebbe7cefa86344176f67466094a5b148",
+    "thresholds": "19f3b2aa771dc4bd6bfa1ca316574186c53e02ecdb063ba3d02a3b621957a91e",
+    "tissue_gate": "44b8324244b5234c96646b08a599e6a8c08ac0a02c9da67f004b0c4965f21cdf"
+  },
+  "evidence_sources": {},
+  "evaluation": {
+    "val": {
+      "n": 2165,
+      "coverage": 0.8323325635103926,
+      "abstain_by_reason": {
+        "insufficient_tissue": 181,
+        "uncertain": 182,
+        "no_verified_evidence": 0
+      },
+      "abstain_rate_by_class": {
+        "normal": 0.21975582685904552,
+        "adenoma": 0.1305379746835443
+      },
+      "accepted": {
+        "n": 1802,
+        "sensitivity": 0.9754322111010009,
+        "specificity": 0.9957325746799431,
+        "accuracy": 0.9833518312985572,
+        "ppv": 0.9972093023255814,
+        "npv": 0.9628610729023384,
+        "missed_adenoma": 27,
+        "false_adenoma": 3
+      },
+      "without_abstention": {
+        "sensitivity": 0.9501582278481012,
+        "specificity": 0.9578246392896781,
+        "accuracy": 0.9533487297921478,
+        "missed_adenoma": 63
+      }
+    },
+    "test": {
+      "n": 2185,
+      "coverage": 0.7908466819221968,
+      "abstain_by_reason": {
+        "insufficient_tissue": 193,
+        "uncertain": 264,
+        "no_verified_evidence": 0
+      },
+      "abstain_rate_by_class": {
+        "normal": 0.2845714285714286,
+        "adenoma": 0.15877862595419848
+      },
+      "accepted": {
+        "n": 1728,
+        "sensitivity": 0.9836660617059891,
+        "specificity": 0.9680511182108626,
+        "accuracy": 0.9780092592592593,
+        "ppv": 0.9818840579710145,
+        "npv": 0.9711538461538461,
+        "missed_adenoma": 18,
+        "false_adenoma": 20
+      },
+      "without_abstention": {
+        "sensitivity": 0.9412213740458015,
+        "specificity": 0.9028571428571428,
+        "accuracy": 0.925858123569794,
+        "missed_adenoma": 77
+      }
+    }
+  }
+}

@@ -1,0 +1,151 @@
+{
+  "tissue_only_auroc": {
+    "val": {
+      "auroc": 0.7314754000477669,
+      "ci95": [
+        0.650310573004649,
+        0.7846539695197073
+      ]
+    },
+    "test": {
+      "auroc": 0.743492693565976,
+      "ci95": [
+        0.6343232879867606,
+        0.8366342335221776
+      ]
+    }
+  },
+  "test_auroc_by_min_tissue": {
+    "all": {
+      "auroc": 0.9801675027262813,
+      "ci95": [
+        0.9582838063647615,
+        0.9890707286571924
+      ],
+      "n": 2185
+    },
+    ">=0.02": {
+      "auroc": 0.9818686717896243,
+      "ci95": [
+        0.9586990590604751,
+        0.9906520223913763
+      ],
+      "n": 2086,
+      "removed": 99,
+      "removed_adenoma": 37
+    },
+    ">=0.05": {
+      "auroc": 0.9835599691146191,
+      "ci95": [
+        0.9603591899634792,
+        0.9914815375583027
+      ],
+      "n": 1992,
+      "removed": 193,
+      "removed_adenoma": 70
+    },
+    ">=0.1": {
+      "auroc": 0.984709691241936,
+      "ci95": [
+        0.9588104740482976,
+        0.9927148300252003
+      ],
+      "n": 1896,
+      "removed": 289,
+      "removed_adenoma": 120
+    }
+  },
+  "blank_rois": {
+    "definition": "all 25 patches below 10% tissue",
+    "count": 107,
+    "by_split_label": {
+      "test": {
+        "0": 10,
+        "1": 4
+      },
+      "train": {
+        "0": 46,
+        "1": 27
+      },
+      "val": {
+        "0": 16,
+        "1": 4
+      }
+    },
+    "near_blank_by_mean_tissue": {
+      "0.02": {
+        "test": {
+          "0": 62,
+          "1": 37
+        },
+        "train": {
+          "0": 353,
+          "1": 121
+        },
+        "val": {
+          "0": 59,
+          "1": 31
+        }
+      },
+      "0.05": {
+        "test": {
+          "0": 123,
+          "1": 70
+        },
+        "train": {
+          "0": 716,
+          "1": 321
+        },
+        "val": {
+          "0": 118,
+          "1": 63
+        }
+      },
+      "0.1": {
+        "test": {
+          "0": 169,
+          "1": 120
+        },
+        "train": {
+          "0": 1086,
+          "1": 544
+        },
+        "val": {
+          "0": 188,
+          "1": 104
+        }
+      }
+    }
+  },
+  "near_duplicates": {
+    "embedding": "mean of 25 Virchow2 patch features, L2-normalised",
+    "excluded_below_tissue": 0.05,
+    "val": {
+      "n": 1984,
+      "quantiles": {
+        "0.5": 0.9444184005260468,
+        "0.9": 0.9762913286685944,
+        "0.99": 0.98832006752491,
+        "1.0": 0.9927781820297241
+      },
+      "above_0.99": 13,
+      "above_0.995": 0
+    },
+    "test": {
+      "n": 1992,
+      "quantiles": {
+        "0.5": 0.9355847835540771,
+        "0.9": 0.9732246279716492,
+        "0.99": 0.9874081653356552,
+        "1.0": 0.9990966320037842
+      },
+      "above_0.99": 11,
+      "above_0.995": 9
+    },
+    "note": "Cosine thresholds are heuristic; decide by looking at the pair sheet."
+  },
+  "sheets": {
+    "blank_adenoma": "D:\\TLCN\\Patho-XAG\\outputs\\final\\data_checks\\blank_adenoma.jpg",
+    "nearest_pairs": "D:\\TLCN\\Patho-XAG\\outputs\\final\\data_checks\\nearest_pairs.jpg"
+  }
+}

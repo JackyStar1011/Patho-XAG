@@ -1,0 +1,235 @@
+{
+  "tissue_min": 0.05,
+  "rule": "extend while the newly gated band has val error >= 2.0x the error of ROIs with tissue >= 0.1 and total gated fraction <= 0.15",
+  "abstain_reason": "insufficient_tissue",
+  "survey": "HSV saturation Otsu per ROI, mean of 25 patch tissue ratios",
+  "tables": {
+    "val": [
+      {
+        "threshold": 0.01,
+        "gated": 42,
+        "gated_fraction": 0.019399538106235566,
+        "gated_normal": 30,
+        "gated_adenoma": 12,
+        "error_gated": 0.16666666666666666,
+        "error_rest": 0.044276966556759306,
+        "band": [
+          0.0,
+          0.01
+        ],
+        "band_n": 42,
+        "error_band": 0.16666666666666666,
+        "error_reference": 0.0405766150560598,
+        "band_ratio": 4.107456140350877,
+        "auroc_rest": 0.9866005436078396
+      },
+      {
+        "threshold": 0.02,
+        "gated": 90,
+        "gated_fraction": 0.04157043879907621,
+        "gated_normal": 59,
+        "gated_adenoma": 31,
+        "error_gated": 0.13333333333333333,
+        "error_rest": 0.042891566265060244,
+        "band": [
+          0.01,
+          0.02
+        ],
+        "band_n": 48,
+        "error_band": 0.10416666666666667,
+        "error_reference": 0.0405766150560598,
+        "band_ratio": 2.5671600877192984,
+        "auroc_rest": 0.9867962002955155
+      },
+      {
+        "threshold": 0.03,
+        "gated": 126,
+        "gated_fraction": 0.058198614318706696,
+        "gated_normal": 81,
+        "gated_adenoma": 45,
+        "error_gated": 0.11904761904761904,
+        "error_rest": 0.042177538008827856,
+        "band": [
+          0.02,
+          0.03
+        ],
+        "band_n": 36,
+        "error_band": 0.08333333333333333,
+        "error_reference": 0.0405766150560598,
+        "band_ratio": 2.0537280701754383,
+        "auroc_rest": 0.9869605234198362
+      },
+      {
+        "threshold": 0.05,
+        "gated": 181,
+        "gated_fraction": 0.0836027713625866,
+        "gated_normal": 118,
+        "gated_adenoma": 63,
+        "error_gated": 0.11049723756906077,
+        "error_rest": 0.040826612903225805,
+        "band": [
+          0.03,
+          0.05
+        ],
+        "band_n": 55,
+        "error_band": 0.09090909090909091,
+        "error_reference": 0.0405766150560598,
+        "band_ratio": 2.2404306220095696,
+        "auroc_rest": 0.9890034166929857
+      },
+      {
+        "threshold": 0.075,
+        "gated": 235,
+        "gated_fraction": 0.10854503464203233,
+        "gated_normal": 152,
+        "gated_adenoma": 83,
+        "error_gated": 0.10212765957446808,
+        "error_rest": 0.03989637305699482,
+        "band": [
+          0.05,
+          0.075
+        ],
+        "band_n": 54,
+        "error_band": 0.07407407407407407,
+        "error_reference": 0.0405766150560598,
+        "band_ratio": 1.8255360623781673,
+        "auroc_rest": 0.9897113735615876
+      },
+      {
+        "threshold": 0.1,
+        "gated": 292,
+        "gated_fraction": 0.13487297921478061,
+        "gated_normal": 188,
+        "gated_adenoma": 104,
+        "error_gated": 0.08561643835616438,
+        "error_rest": 0.0405766150560598,
+        "band": [
+          0.075,
+          0.1
+        ],
+        "band_n": 57,
+        "error_band": 0.017543859649122806,
+        "error_reference": 0.0405766150560598,
+        "band_ratio": 0.43236380424746074,
+        "auroc_rest": 0.9895826280408182
+      }
+    ],
+    "test": [
+      {
+        "threshold": 0.01,
+        "gated": 43,
+        "gated_fraction": 0.019679633867276888,
+        "gated_normal": 26,
+        "gated_adenoma": 17,
+        "error_gated": 0.18604651162790697,
+        "error_rest": 0.0718954248366013,
+        "band": [
+          0.0,
+          0.01
+        ],
+        "band_n": 43,
+        "error_band": 0.18604651162790697,
+        "error_reference": 0.061708860759493674,
+        "band_ratio": 3.0149075730471075,
+        "auroc_rest": 0.9807999402417839
+      },
+      {
+        "threshold": 0.02,
+        "gated": 99,
+        "gated_fraction": 0.04530892448512586,
+        "gated_normal": 62,
+        "gated_adenoma": 37,
+        "error_gated": 0.1717171717171717,
+        "error_rest": 0.06951102588686481,
+        "band": [
+          0.01,
+          0.02
+        ],
+        "band_n": 56,
+        "error_band": 0.16071428571428573,
+        "error_reference": 0.061708860759493674,
+        "band_ratio": 2.6043956043956045,
+        "auroc_rest": 0.9818686717896243
+      },
+      {
+        "threshold": 0.03,
+        "gated": 137,
+        "gated_fraction": 0.06270022883295194,
+        "gated_normal": 90,
+        "gated_adenoma": 47,
+        "error_gated": 0.19708029197080293,
+        "error_rest": 0.06591796875,
+        "band": [
+          0.02,
+          0.03
+        ],
+        "band_n": 38,
+        "error_band": 0.2631578947368421,
+        "error_reference": 0.061708860759493674,
+        "band_ratio": 4.264507422402159,
+        "auroc_rest": 0.9827919572749141
+      },
+      {
+        "threshold": 0.05,
+        "gated": 193,
+        "gated_fraction": 0.08832951945080092,
+        "gated_normal": 123,
+        "gated_adenoma": 70,
+        "error_gated": 0.18652849740932642,
+        "error_rest": 0.06325301204819277,
+        "band": [
+          0.03,
+          0.05
+        ],
+        "band_n": 56,
+        "error_band": 0.16071428571428573,
+        "error_reference": 0.061708860759493674,
+        "band_ratio": 2.6043956043956045,
+        "auroc_rest": 0.9835599691146191
+      },
+      {
+        "threshold": 0.075,
+        "gated": 248,
+        "gated_fraction": 0.11350114416475973,
+        "gated_normal": 150,
+        "gated_adenoma": 98,
+        "error_gated": 0.17338709677419356,
+        "error_rest": 0.061435209086215796,
+        "band": [
+          0.05,
+          0.075
+        ],
+        "band_n": 55,
+        "error_band": 0.12727272727272726,
+        "error_reference": 0.061708860759493674,
+        "band_ratio": 2.062470862470862,
+        "auroc_rest": 0.9847820644133378
+      },
+      {
+        "threshold": 0.1,
+        "gated": 289,
+        "gated_fraction": 0.1322654462242563,
+        "gated_normal": 169,
+        "gated_adenoma": 120,
+        "error_gated": 0.15570934256055363,
+        "error_rest": 0.061708860759493674,
+        "band": [
+          0.075,
+          0.1
+        ],
+        "band_n": 41,
+        "error_band": 0.04878048780487805,
+        "error_reference": 0.061708860759493674,
+        "band_ratio": 0.7904940587867417,
+        "auroc_rest": 0.984709691241936
+      }
+    ]
+  },
+  "survey_check": {
+    "sampled": 30,
+    "max_abs_ratio_diff": 1.1102230246251565e-16,
+    "otsu_threshold_mismatches": [],
+    "unreadable": [],
+    "reproduced": true
+  }
+}
