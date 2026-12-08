@@ -1,0 +1,128 @@
+{
+  "contract_version": "1.0",
+  "case_id": "image_000095_8960_12800",
+  "image": {
+    "width": 1280,
+    "height": 1280,
+    "mode": "RGB",
+    "sha256": "5a99e09960ce10bd5603e3fc49d84923de55cb2339c75775ad58f7216e346c4b",
+    "mpp": null,
+    "stain_norm": "none",
+    "source_name": "image_000095_8960_12800.png"
+  },
+  "model": {
+    "name": "pathoxag-v1",
+    "version": "1.0.0",
+    "bundle_sha256": "f4782b8c5ab7f1b871907b3f4660a4eb589643b03353b8f13a097a70f910a146",
+    "encoder": {
+      "name": "virchow2",
+      "repo": "paige-ai/Virchow2",
+      "revision": "3158645804b69e3f3bc4439d4116edddf0840a72",
+      "weights_sha256": "8d6cea947eb2418c3b0dff48cfb9b238e47744ab0dfca21b2b0637b140769b4b",
+      "frozen": true,
+      "dim": 2560
+    },
+    "aggregator": {
+      "name": "transmil",
+      "variant": "rq3_corrected_per_bag_nystrom"
+    },
+    "ensemble": {
+      "method": "mean_logit_difference",
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46
+      ]
+    },
+    "checkpoints_sha256": {
+      "42": "c11ba49254b774f0e54c7433772a7d386d77d6cae87c223edab47831d01f2790",
+      "43": "8aef571ab6f192e520f01b9bb62608f396f6278247507367e909154ad3ecf286",
+      "44": "b8697ea09d94c2f7d8ffe7a5faadc0278428059e16216739a4e82a321ecec3b4",
+      "45": "a7f92e1f7924c397305215f4590d6273830c4a3caf2d3e4c6eb0b05d7b758232",
+      "46": "3638d16ac4a3aa6033c11ab6bab300c758693b5a4a469ed28289f5e3954bbfbc"
+    }
+  },
+  "quality": {
+    "method": "hsv_saturation_otsu",
+    "tissue_fraction": 0.0357110595703125,
+    "patch_tissue": [
+      0.0007171630859375,
+      0.0766448974609375,
+      0.0655975341796875,
+      1.52587890625e-05,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0005340576171875,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0067291259765625,
+      0.0,
+      0.000213623046875,
+      0.0,
+      0.0,
+      0.084686279296875,
+      0.187774658203125,
+      0.4698638916015625
+    ],
+    "otsu_threshold": 69
+  },
+  "prediction": {
+    "label": "normal",
+    "prob_raw": 0.02152031948558944,
+    "prob_calibrated": 0.023023812419752068,
+    "uncertainty": 0.15809732191404052,
+    "decision": "abstain",
+    "abstain_reason": "insufficient_tissue",
+    "margin_logit": 3.356482684747412,
+    "logit_ensemble": -3.8170024394989013,
+    "logits_per_seed": {
+      "42": -3.9163894653320312,
+      "43": -4.319475173950195,
+      "44": -3.8234596252441406,
+      "45": -4.1752095222473145,
+      "46": -2.850478410720825
+    }
+  },
+  "decision_rule": {
+    "version": "decision-v1",
+    "temperature": 1.0184286001429521,
+    "threshold": 0.4033681492655724,
+    "delta_logit": 2.0414118737846554,
+    "tissue_min": 0.05,
+    "evidence_gate": {
+      "enabled": false,
+      "apply_to": "adenoma_predictions",
+      "min_verified": 1
+    }
+  },
+  "evidence_status": "not_computed",
+  "evidence": [],
+  "maps": {
+    "method": null,
+    "patch_scores": null,
+    "heatmap_uri": null
+  },
+  "faithfulness": null,
+  "provenance": {
+    "created_at": "2026-12-08T13:34:05Z",
+    "package_version": "0.1.0",
+    "preprocessing_version": "1.0.0",
+    "manifest_sha256": "fb2d86a8c6862d21ace19903e894dd663e732118064eaaf48baf83518408289e",
+    "split_sha256": "30d4f659771a1c26d2174f209fce2b286568541382b5027dea48aac46710b211",
+    "device": "cpu",
+    "seconds": 28.718
+  },
+  "warnings": [
+    "evidence gate disabled: decision uses tissue and uncertainty only (RQ4 pending)"
+  ]
+}

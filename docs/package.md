@@ -26,6 +26,10 @@ huggingface-hub, safetensors) chỉ cần khi đọc ảnh bằng Virchow2; requ
 | `nystrom`, `transmil` | TransMIL đã sửa (pinv chuẩn hóa theo từng bag) | `experiments/rq3/code/` |
 | `ensemble` | Nạp checkpoint (kiểm tra SHA256), logit adenoma − normal, trung bình 5 seed | `experiments/final/code/fcommon.py` |
 | `decision` | Quy tắc quyết định decision-v1: hiệu chỉnh, ngưỡng, vùng bất định, cổng mô, cổng bằng chứng | bản sao `experiments/final/code/decision.py` |
+| `contract` | Evidence Contract v1: JSON Schema, `validate()` (cấu trúc + nhất quán), `assemble()` | việc 17, xem `docs/evidence_contract_v1.md` |
+| `bundle` | Đọc model bundle, kiểm tra SHA256 từng file trước khi dùng | việc 18, xem `docs/model_bundle.md` |
+| `predictor` | Ảnh ROI → contract chỉ có dự đoán (nửa phân loại của Engine; phần bằng chứng thêm ở Phần H) | việc 18 |
+| `__main__` | Dòng lệnh `python -m pathoxag info / verify-bundle / fetch-encoder / predict / validate` | việc 18 |
 
 `tissue.py` và `decision.py` tồn tại hai bản (trong package và trong `experiments/final/code`).
 `tests/test_package.py` kiểm tra hai bản cho kết quả giống hệt; sửa một bản thì phải sửa bản kia.
@@ -39,6 +43,7 @@ tài khoản của người chạy.
 ```bash
 python -m unittest discover -s tests              # test tự động, không cần ảnh hay GPU
 python scripts/check_package_features.py          # so với RQ3 trên đặc trưng đã lưu (cần kết quả RQ3)
+python scripts/check_package_images.py            # từ ảnh tới contract trên 4 ROI test (cần bundle, ảnh, Virchow2)
 ```
 
 ## Liên quan

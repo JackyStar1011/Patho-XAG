@@ -1,0 +1,141 @@
+{
+  "format": "pathoxag-bundle-v1",
+  "name": "pathoxag-v1",
+  "model_version": "1.0.0",
+  "created_at": "2026-12-08T13:18:56Z",
+  "description": "Frozen Virchow2 + corrected TransMIL, 5-seed mean-logit ensemble, temperature scaling, decision rule with tissue and uncertainty gates",
+  "encoder": {
+    "name": "virchow2",
+    "repo": "paige-ai/Virchow2",
+    "revision": "3158645804b69e3f3bc4439d4116edddf0840a72",
+    "files_sha256": {
+      "config.json": "7db445b996bb165e88fe70e826c2ebb530539a2b1d136aa16eeb847df5f1e3db",
+      "model.safetensors": "8d6cea947eb2418c3b0dff48cfb9b238e47744ab0dfca21b2b0637b140769b4b"
+    },
+    "weights_state_sha256": "3fec19419c6fac4c0039a38db35fff56deded5b03147ea9c7495b1650cb4de87",
+    "transform": "Compose(\n    Resize(size=224, interpolation=bicubic, max_size=None, antialias=True)\n    CenterCrop(size=[224, 224])\n    MaybeToTensor()\n    Normalize(mean=tensor([0.4850, 0.4560, 0.4060]), std=tensor([0.2290, 0.2240, 0.2250]))\n)",
+    "pooling": "CLS_concat_mean_patch_exclude_4_registers",
+    "dim": 2560,
+    "included": false,
+    "licence": "CC-BY-NC-ND-4.0, gated: download with your own approved Hugging Face access"
+  },
+  "aggregator": {
+    "name": "transmil",
+    "variant": "rq3_corrected_per_bag_nystrom",
+    "n_classes": 2,
+    "input_dim": 2560
+  },
+  "ensemble": {
+    "method": "mean_logit_difference",
+    "seeds": [
+      42,
+      43,
+      44,
+      45,
+      46
+    ]
+  },
+  "checkpoints": {
+    "42": {
+      "file": "checkpoints/transmil_s42.pt",
+      "sha256": "c11ba49254b774f0e54c7433772a7d386d77d6cae87c223edab47831d01f2790",
+      "epoch": 2,
+      "best_val_auroc": 0.9838303783419268
+    },
+    "43": {
+      "file": "checkpoints/transmil_s43.pt",
+      "sha256": "8aef571ab6f192e520f01b9bb62608f396f6278247507367e909154ad3ecf286",
+      "epoch": 1,
+      "best_val_auroc": 0.984176337121904
+    },
+    "44": {
+      "file": "checkpoints/transmil_s44.pt",
+      "sha256": "b8697ea09d94c2f7d8ffe7a5faadc0278428059e16216739a4e82a321ecec3b4",
+      "epoch": 2,
+      "best_val_auroc": 0.9856883701653577
+    },
+    "45": {
+      "file": "checkpoints/transmil_s45.pt",
+      "sha256": "a7f92e1f7924c397305215f4590d6273830c4a3caf2d3e4c6eb0b05d7b758232",
+      "epoch": 1,
+      "best_val_auroc": 0.9838163292544148
+    },
+    "46": {
+      "file": "checkpoints/transmil_s46.pt",
+      "sha256": "3638d16ac4a3aa6033c11ab6bab300c758693b5a4a469ed28289f5e3954bbfbc",
+      "epoch": 3,
+      "best_val_auroc": 0.9839050141193328
+    }
+  },
+  "decision": {
+    "version": "decision-v1",
+    "file": "decision_rule.json",
+    "evidence_gate_enabled": false
+  },
+  "preprocessing": {
+    "version": "1.0.0",
+    "roi_size": 1280,
+    "grid": 5,
+    "patch_size": 256,
+    "tissue": "hsv_saturation_otsu"
+  },
+  "data": {
+    "manifest_sha256": "fb2d86a8c6862d21ace19903e894dd663e732118064eaaf48baf83518408289e",
+    "split_sha256": "30d4f659771a1c26d2174f209fce2b286568541382b5027dea48aac46710b211"
+  },
+  "metrics": {
+    "ensemble_auroc_val": 0.9860501341687856,
+    "ensemble_auroc_test": 0.9801675027262813
+  },
+  "built_with": {
+    "pathoxag": "0.1.0",
+    "python": "3.11.9",
+    "torch": "2.4.1+cpu"
+  },
+  "files": {
+    "calibration.json": {
+      "sha256": "b55e4baf3d74d3ae82c9e066c350907bebbe7cefa86344176f67466094a5b148",
+      "bytes": 1011
+    },
+    "checkpoints/transmil_s42.pt": {
+      "sha256": "c11ba49254b774f0e54c7433772a7d386d77d6cae87c223edab47831d01f2790",
+      "bytes": 13842635
+    },
+    "checkpoints/transmil_s43.pt": {
+      "sha256": "8aef571ab6f192e520f01b9bb62608f396f6278247507367e909154ad3ecf286",
+      "bytes": 13842635
+    },
+    "checkpoints/transmil_s44.pt": {
+      "sha256": "b8697ea09d94c2f7d8ffe7a5faadc0278428059e16216739a4e82a321ecec3b4",
+      "bytes": 13842635
+    },
+    "checkpoints/transmil_s45.pt": {
+      "sha256": "a7f92e1f7924c397305215f4590d6273830c4a3caf2d3e4c6eb0b05d7b758232",
+      "bytes": 13842635
+    },
+    "checkpoints/transmil_s46.pt": {
+      "sha256": "3638d16ac4a3aa6033c11ab6bab300c758693b5a4a469ed28289f5e3954bbfbc",
+      "bytes": 13842635
+    },
+    "decision_rule.json": {
+      "sha256": "6bc6a9aa5093549249974c63f96de6f35f4458ad4913a9f3a7fb76849d2c13ae",
+      "bytes": 2610
+    },
+    "final_model.json": {
+      "sha256": "a5d9f2c2ffde4832e243a4cd3e94db7791f3340b75117297629a8e536fa62257",
+      "bytes": 4770
+    },
+    "README.md": {
+      "sha256": "51dd34d90913f9a7a46e2da55d2e4d2c7629feb79c3a21b8b187c0780d940f36",
+      "bytes": 1014
+    },
+    "thresholds.json": {
+      "sha256": "19f3b2aa771dc4bd6bfa1ca316574186c53e02ecdb063ba3d02a3b621957a91e",
+      "bytes": 5637
+    },
+    "tissue_gate.json": {
+      "sha256": "44b8324244b5234c96646b08a599e6a8c08ac0a02c9da67f004b0c4965f21cdf",
+      "bytes": 6903
+    }
+  }
+}
