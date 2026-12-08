@@ -14,7 +14,9 @@ python -m pip install -e .                         # cài package từ thư mụ
 
 `-e` (editable) nghĩa là Python dùng thẳng thư mục `src/pathoxag` trong repo: sửa code không cần
 cài lại. Docker (Phần H) dùng `pip install .`. Nhóm phụ thuộc `encoder` (torchvision, timm,
-huggingface-hub, safetensors) chỉ cần khi đọc ảnh bằng Virchow2; requirements/final.txt đã có sẵn.
+huggingface-hub, safetensors) chỉ cần khi đọc ảnh bằng Virchow2; nhóm `evidence` (matplotlib) chỉ cần
+để vẽ bản đồ nhiệt; requirements/final.txt đã có sẵn cả hai. Từ phiên bản 0.2.0 (Phần E) có thêm module
+`evidence`: sau khi kéo code mới phải chạy lại `pip install -e .` để Python thấy số phiên bản mới.
 
 ## Các module
 
@@ -29,6 +31,7 @@ huggingface-hub, safetensors) chỉ cần khi đọc ảnh bằng Virchow2; requ
 | `contract` | Evidence Contract v1: JSON Schema, `validate()` (cấu trúc + nhất quán), `assemble()` | việc 17, xem `docs/evidence_contract_v1.md` |
 | `bundle` | Đọc model bundle, kiểm tra SHA256 từng file trước khi dùng | việc 18, xem `docs/model_bundle.md` |
 | `predictor` | Ảnh ROI → contract chỉ có dự đoán (nửa phân loại của Engine; phần bằng chứng thêm ở Phần H) | việc 18 |
+| `evidence` | Bằng chứng theo patch (RQ4): X1 attention, X2 Grad-CAM, X3 tích hai cái, X4 làm mờ từng patch; đường deletion/insertion, AUC, AOPC so với thứ tự ngẫu nhiên; ngưỡng τ, cổng kiểm chứng, evidence score; Grad-CAM trong patch qua Virchow2; khối `evidence`/`maps`/`faithfulness` cho contract | việc 21, giao thức ở `experiments/rq4/README.md` |
 | `__main__` | Dòng lệnh `python -m pathoxag info / verify-bundle / fetch-encoder / predict / validate` | việc 18 |
 
 `tissue.py` và `decision.py` tồn tại hai bản (trong package và trong `experiments/final/code`).
