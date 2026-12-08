@@ -40,3 +40,8 @@ id_ed25519
 *.log
 *.pid
 /experiments/final/local_paths.json
+# Model bundle (TransMIL checkpoints) and pip build files: never committed
+/models/
+*.egg-info/
+/build/
+/dist/

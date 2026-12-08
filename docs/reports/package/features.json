@@ -1,0 +1,114 @@
+{
+  "package_version": "0.1.0",
+  "seeds": {
+    "42": {
+      "val": {
+        "max_abs_logit_diff_vs_step1": 1.3322676295501878e-15,
+        "max_abs_prob_diff_vs_rq3": 7.990500705545855e-07,
+        "auroc": 0.9838303783419265
+      },
+      "test": {
+        "max_abs_logit_diff_vs_step1": 1.3322676295501878e-15,
+        "max_abs_prob_diff_vs_rq3": 6.396170952882585e-07,
+        "auroc": 0.9743790621592149,
+        "step1_auroc": 0.9743790621592149
+      }
+    },
+    "43": {
+      "val": {
+        "max_abs_logit_diff_vs_step1": 1.3322676295501878e-15,
+        "max_abs_prob_diff_vs_rq3": 4.294263538651144e-07,
+        "auroc": 0.984176337121904
+      },
+      "test": {
+        "max_abs_logit_diff_vs_step1": 1.3322676295501878e-15,
+        "max_abs_prob_diff_vs_rq3": 5.011450855407773e-07,
+        "auroc": 0.9777203925845146,
+        "step1_auroc": 0.9777203925845146
+      }
+    },
+    "44": {
+      "val": {
+        "max_abs_logit_diff_vs_step1": 1.3322676295501878e-15,
+        "max_abs_prob_diff_vs_rq3": 6.660929415813754e-07,
+        "auroc": 0.9856892482333272
+      },
+      "test": {
+        "max_abs_logit_diff_vs_step1": 1.3322676295501878e-15,
+        "max_abs_prob_diff_vs_rq3": 6.80275200948266e-07,
+        "auroc": 0.9780501635768811,
+        "step1_auroc": 0.9780501635768811
+      }
+    },
+    "45": {
+      "val": {
+        "max_abs_logit_diff_vs_step1": 1.3322676295501878e-15,
+        "max_abs_prob_diff_vs_rq3": 6.764441840001467e-07,
+        "auroc": 0.9838163292544148
+      },
+      "test": {
+        "max_abs_logit_diff_vs_step1": 1.3322676295501878e-15,
+        "max_abs_prob_diff_vs_rq3": 7.083466605495303e-07,
+        "auroc": 0.9784401308615049,
+        "step1_auroc": 0.9784401308615049
+      }
+    },
+    "46": {
+      "val": {
+        "max_abs_logit_diff_vs_step1": 1.7763568394002505e-15,
+        "max_abs_prob_diff_vs_rq3": 7.821076552505524e-07,
+        "auroc": 0.983905014119333
+      },
+      "test": {
+        "max_abs_logit_diff_vs_step1": 1.7763568394002505e-15,
+        "max_abs_prob_diff_vs_rq3": 1.188744876534642e-06,
+        "auroc": 0.9785901853871319,
+        "step1_auroc": 0.9785901853871319
+      }
+    }
+  },
+  "ensemble": {
+    "val": {
+      "max_abs_logit_diff_vs_step1": 1.3322676295501878e-15,
+      "auroc": 0.9860501341687856,
+      "step1_auroc": 0.9860501341687856
+    },
+    "test": {
+      "max_abs_logit_diff_vs_step1": 1.3322676295501878e-15,
+      "auroc": 0.9801675027262813,
+      "step1_auroc": 0.9801675027262813
+    }
+  },
+  "decisions": {
+    "val": {
+      "n": 2165,
+      "identical": 2165,
+      "max_abs_prob_cal_diff": 2.220446049250313e-16,
+      "coverage": 0.8323325635103926
+    },
+    "test": {
+      "n": 2185,
+      "identical": 2185,
+      "max_abs_prob_cal_diff": 3.3306690738754696e-16,
+      "coverage": 0.7908466819221968
+    }
+  },
+  "rule_version": "decision-v1",
+  "rule": {
+    "temperature": 1.0184286001429521,
+    "threshold": 0.4033681492655724,
+    "delta_logit": 2.0414118737846554,
+    "tissue_min": 0.05,
+    "evidence": {
+      "enabled": false,
+      "apply_to": "adenoma_predictions",
+      "min_verified": 1
+    }
+  },
+  "tolerances": {
+    "logit": 0.0001,
+    "probability": 0.0001
+  },
+  "problems": [],
+  "passed": true
+}

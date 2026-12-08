@@ -12,6 +12,7 @@ Colorectal histopathology ROI classification on CAMEL. RQ1–RQ3 are complete; R
 
 - experiments/rq1..rq3: published experiment code and configs.
 - experiments/final: final model, calibration, abstention rule, data checks and model card (TV1); see its README.
+- src/pathoxag: shared package (ROI patching, tissue gate, Virchow2 features, TransMIL ensemble, decision rule) used by RQ4 and the Evidence Engine; see [package](docs/package.md).
 - data/metadata/v2: canonical dedup manifest and frozen split.
 - notebooks: standalone Colab/Kaggle tools.
 - scripts/run_experiment.py: portable preparation and execution.
