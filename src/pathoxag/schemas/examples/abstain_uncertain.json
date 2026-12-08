@@ -1,0 +1,130 @@
+{
+  "contract_version": "1.0",
+  "case_id": "image_000009_2560_38400",
+  "image": {
+    "width": 1280,
+    "height": 1280,
+    "mode": "RGB",
+    "sha256": "d35b9edfca617acc7d2422588a9ab7fbeb8544173a1c1e1ce718a37bca512200",
+    "mpp": null,
+    "stain_norm": "none",
+    "source_name": "image_000009_2560_38400.png"
+  },
+  "model": {
+    "name": "pathoxag-v1",
+    "version": "1.0.0",
+    "bundle_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "encoder": {
+      "name": "virchow2",
+      "repo": "paige-ai/Virchow2",
+      "revision": "3158645804b69e3f3bc4439d4116edddf0840a72",
+      "weights_sha256": "8d6cea947eb2418c3b0dff48cfb9b238e47744ab0dfca21b2b0637b140769b4b",
+      "frozen": true,
+      "dim": 2560
+    },
+    "aggregator": {
+      "name": "transmil",
+      "variant": "rq3_corrected_per_bag_nystrom"
+    },
+    "ensemble": {
+      "method": "mean_logit_difference",
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46
+      ]
+    },
+    "checkpoints_sha256": {
+      "42": "c11ba49254b774f0e54c7433772a7d386d77d6cae87c223edab47831d01f2790",
+      "43": "8aef571ab6f192e520f01b9bb62608f396f6278247507367e909154ad3ecf286",
+      "44": "b8697ea09d94c2f7d8ffe7a5faadc0278428059e16216739a4e82a321ecec3b4",
+      "45": "a7f92e1f7924c397305215f4590d6273830c4a3caf2d3e4c6eb0b05d7b758232",
+      "46": "3638d16ac4a3aa6033c11ab6bab300c758693b5a4a469ed28289f5e3954bbfbc"
+    }
+  },
+  "quality": {
+    "method": "hsv_saturation_otsu",
+    "tissue_fraction": 0.5276580810546875,
+    "patch_tissue": [
+      0.732574462890625,
+      0.54376220703125,
+      0.6442413330078125,
+      0.8433074951171875,
+      0.709686279296875,
+      0.445526123046875,
+      0.5345001220703125,
+      0.72833251953125,
+      0.7579193115234375,
+      0.779571533203125,
+      0.1905059814453125,
+      0.4664306640625,
+      0.6479644775390625,
+      0.7598114013671875,
+      0.57940673828125,
+      0.21563720703125,
+      0.5442962646484375,
+      0.209381103515625,
+      0.2433624267578125,
+      0.7236175537109375,
+      0.096466064453125,
+      0.6266021728515625,
+      0.48565673828125,
+      0.376373291015625,
+      0.3065185546875
+    ],
+    "otsu_threshold": 81
+  },
+  "prediction": {
+    "label": "adenoma",
+    "prob_raw": 0.5741778524302065,
+    "prob_calibrated": 0.572854849188408,
+    "uncertainty": 0.9846301836668239,
+    "decision": "abstain",
+    "abstain_reason": "uncertain",
+    "margin_logit": 0.684959071268116,
+    "logit_ensemble": 0.29891743063926696,
+    "logits_per_seed": {
+      "42": 0.312302678823471,
+      "43": 0.3665687441825866,
+      "44": -0.6330520510673523,
+      "45": 0.3261064291000366,
+      "46": 1.1226613521575928
+    }
+  },
+  "decision_rule": {
+    "version": "decision-v1",
+    "temperature": 1.0184286001429521,
+    "threshold": 0.4033681492655724,
+    "delta_logit": 2.0414118737846554,
+    "tissue_min": 0.05,
+    "evidence_gate": {
+      "enabled": false,
+      "apply_to": "adenoma_predictions",
+      "min_verified": 1
+    }
+  },
+  "evidence_status": "not_computed",
+  "evidence": [],
+  "maps": {
+    "method": null,
+    "patch_scores": null,
+    "heatmap_uri": null
+  },
+  "faithfulness": null,
+  "provenance": {
+    "created_at": "2026-12-08T00:00:00Z",
+    "package_version": "0.1.0",
+    "preprocessing_version": "1.0.0",
+    "manifest_sha256": "fb2d86a8c6862d21ace19903e894dd663e732118064eaaf48baf83518408289e",
+    "split_sha256": "30d4f659771a1c26d2174f209fce2b286568541382b5027dea48aac46710b211",
+    "device": "cpu",
+    "seconds": 0.0
+  },
+  "warnings": [
+    "Example: real pathoxag-v1 outputs for this CAMEL test ROI; evidence not computed (prediction-only contract)",
+    "model.bundle_sha256 is a placeholder (all zeros); a contract written by the Engine carries the real hash of bundle.json",
+    "provenance.seconds is not measured in this example"
+  ]
+}

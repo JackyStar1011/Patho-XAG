@@ -1,0 +1,228 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/JackyStar1011/Patho-XAG/schemas/evidence_contract_v1.json",
+  "title": "Patho-XAG Evidence Contract v1",
+  "description": "One JSON document per ROI, written by the Patho-XAG Evidence Engine and read by the KLTN system. This file covers every 1.x version; see docs/evidence_contract_v1.md for the field table, the consistency rules that pathoxag.contract.validate() adds on top of this schema, and the versioning rules.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_version", "case_id", "image", "model", "quality", "prediction", "decision_rule",
+               "evidence_status", "evidence", "maps", "faithfulness", "provenance"],
+  "properties": {
+    "contract_version": {
+      "description": "Version of this contract format, MAJOR.MINOR. Major 1 = this schema.",
+      "type": "string",
+      "pattern": "^1\\.(0|[1-9][0-9]*)$"
+    },
+    "case_id": {
+      "description": "Identifier of the analysed ROI (for CAMEL the roi_id). Letters, digits, '_', '.', '-'.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$"
+    },
+    "image": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["width", "height", "mode", "sha256", "mpp", "stain_norm"],
+      "properties": {
+        "width": {"const": 1280},
+        "height": {"const": 1280},
+        "mode": {"const": "RGB", "description": "Colour mode the image was converted to before analysis."},
+        "sha256": {"$ref": "#/$defs/sha256", "description": "SHA256 of the image file bytes as received."},
+        "mpp": {"type": ["number", "null"], "exclusiveMinimum": 0, "description": "Microns per pixel; null when unknown (CAMEL does not give it)."},
+        "stain_norm": {"enum": ["none"], "description": "Stain normalisation applied before encoding; v1 uses none."},
+        "source_name": {"type": ["string", "null"], "pattern": "^[^/\\\\]{1,255}$", "description": "Original file name without folders, if known."}
+      }
+    },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version", "bundle_sha256", "encoder", "aggregator", "ensemble", "checkpoints_sha256"],
+      "properties": {
+        "name": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_.-]*$", "description": "Model bundle name, e.g. pathoxag-v1."},
+        "version": {"$ref": "#/$defs/semver"},
+        "bundle_sha256": {"$ref": "#/$defs/sha256", "description": "SHA256 of the bundle manifest (bundle.json) that produced this contract."},
+        "encoder": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name", "repo", "revision", "weights_sha256", "frozen", "dim"],
+          "properties": {
+            "name": {"const": "virchow2"},
+            "repo": {"const": "paige-ai/Virchow2"},
+            "revision": {"type": "string", "pattern": "^[0-9a-f]{40}$", "description": "Hugging Face commit of the weights."},
+            "weights_sha256": {"$ref": "#/$defs/sha256", "description": "SHA256 of model.safetensors."},
+            "frozen": {"const": true},
+            "dim": {"const": 2560}
+          }
+        },
+        "aggregator": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name", "variant"],
+          "properties": {
+            "name": {"const": "transmil"},
+            "variant": {"type": "string", "minLength": 1}
+          }
+        },
+        "ensemble": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["method", "seeds"],
+          "properties": {
+            "method": {"const": "mean_logit_difference"},
+            "seeds": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "integer", "minimum": 0}}
+          }
+        },
+        "checkpoints_sha256": {
+          "description": "SHA256 of each TransMIL checkpoint, keyed by seed.",
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {"pattern": "^[0-9]+$"},
+          "additionalProperties": {"$ref": "#/$defs/sha256"}
+        }
+      }
+    },
+    "quality": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["method", "tissue_fraction", "patch_tissue", "otsu_threshold"],
+      "properties": {
+        "method": {"const": "hsv_saturation_otsu"},
+        "tissue_fraction": {"$ref": "#/$defs/unit", "description": "Mean of the 25 patch tissue ratios; compared with decision_rule.tissue_min."},
+        "patch_tissue": {"type": "array", "minItems": 25, "maxItems": 25, "items": {"$ref": "#/$defs/unit"}, "description": "Tissue ratio of each patch, patch_index order."},
+        "otsu_threshold": {"type": "integer", "minimum": 0, "maximum": 255}
+      }
+    },
+    "prediction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "prob_raw", "prob_calibrated", "uncertainty", "decision", "abstain_reason",
+                   "margin_logit", "logit_ensemble", "logits_per_seed"],
+      "properties": {
+        "label": {"enum": ["adenoma", "normal"], "description": "adenoma when prob_calibrated >= decision_rule.threshold. Reported even when the decision is abstain."},
+        "prob_raw": {"$ref": "#/$defs/unit", "description": "sigmoid(logit_ensemble)."},
+        "prob_calibrated": {"$ref": "#/$defs/unit", "description": "sigmoid(logit_ensemble / temperature): calibrated P(adenoma)."},
+        "uncertainty": {"$ref": "#/$defs/unit", "description": "Binary entropy of prob_calibrated, in bits."},
+        "decision": {"enum": ["accept", "abstain"]},
+        "abstain_reason": {"enum": [null, "insufficient_tissue", "uncertain", "no_verified_evidence"]},
+        "margin_logit": {"type": "number", "minimum": 0, "description": "|logit_ensemble / temperature - logit(threshold)|; below delta_logit means uncertain."},
+        "logit_ensemble": {"type": "number", "description": "Mean over seeds of (adenoma logit - normal logit)."},
+        "logits_per_seed": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {"pattern": "^[0-9]+$"},
+          "additionalProperties": {"type": "number"}
+        }
+      },
+      "allOf": [
+        {"if": {"properties": {"decision": {"const": "accept"}}},
+         "then": {"properties": {"abstain_reason": {"const": null}}}},
+        {"if": {"properties": {"decision": {"const": "abstain"}}},
+         "then": {"properties": {"abstain_reason": {"type": "string"}}}}
+      ]
+    },
+    "decision_rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "temperature", "threshold", "delta_logit", "tissue_min", "evidence_gate"],
+      "properties": {
+        "version": {"type": "string", "pattern": "^decision-v[0-9]+$"},
+        "temperature": {"type": "number", "exclusiveMinimum": 0},
+        "threshold": {"type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1},
+        "delta_logit": {"type": "number", "minimum": 0},
+        "tissue_min": {"$ref": "#/$defs/unit"},
+        "evidence_gate": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["enabled", "apply_to", "min_verified"],
+          "properties": {
+            "enabled": {"type": "boolean"},
+            "apply_to": {"const": "adenoma_predictions"},
+            "min_verified": {"type": "integer", "minimum": 1}
+          }
+        }
+      }
+    },
+    "evidence_status": {
+      "description": "computed: the explanation and verification step ran (evidence may still be empty). not_computed: prediction only, e.g. before RQ4 or in a fast batch run; then evidence is [], faithfulness is null and maps hold no scores.",
+      "enum": ["computed", "not_computed"]
+    },
+    "evidence": {
+      "description": "Candidate evidence patches, best first (rank 1).",
+      "type": "array",
+      "maxItems": 25,
+      "items": {"$ref": "#/$defs/evidence_item"}
+    },
+    "maps": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["method", "patch_scores", "heatmap_uri"],
+      "properties": {
+        "method": {"oneOf": [{"$ref": "#/$defs/method"}, {"type": "null"}]},
+        "patch_scores": {"oneOf": [{"type": "array", "minItems": 25, "maxItems": 25, "items": {"type": "number"}}, {"type": "null"}],
+                         "description": "Importance of each patch by maps.method, patch_index order."},
+        "heatmap_uri": {"oneOf": [{"$ref": "#/$defs/uri"}, {"type": "null"}], "description": "1280x1280 hierarchical heatmap image."}
+      }
+    },
+    "faithfulness": {
+      "oneOf": [
+        {"type": "null"},
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["tau", "deletion_auc", "random_deletion_auc"],
+          "properties": {
+            "tau": {"$ref": "#/$defs/unit", "description": "Verification threshold on delta_p_blur (95th percentile of random-patch blur effects on validation)."},
+            "deletion_auc": {"$ref": "#/$defs/unit", "description": "Area under this case's deletion curve (lower = more faithful)."},
+            "random_deletion_auc": {"oneOf": [{"$ref": "#/$defs/unit"}, {"type": "null"}], "description": "Mean deletion AUC of random orders for this case."},
+            "deletion_curve": {"type": "array", "minItems": 2, "maxItems": 26, "items": {"$ref": "#/$defs/unit"}, "description": "Probability of the predicted class after blurring 0, 1, ... patches."}
+          }
+        }
+      ]
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["created_at", "package_version", "preprocessing_version", "manifest_sha256", "split_sha256", "device", "seconds"],
+      "properties": {
+        "created_at": {"type": "string", "format": "date-time",
+                       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$"},
+        "package_version": {"$ref": "#/$defs/semver", "description": "Version of the pathoxag package."},
+        "preprocessing_version": {"$ref": "#/$defs/semver", "description": "ROI size, patch grid, encoder transform and tissue survey; see pathoxag.grid."},
+        "manifest_sha256": {"$ref": "#/$defs/sha256", "description": "CAMEL dedup manifest the model was trained on."},
+        "split_sha256": {"$ref": "#/$defs/sha256", "description": "Frozen WSI split the model was trained on."},
+        "device": {"enum": ["cpu", "cuda"]},
+        "seconds": {"type": "number", "minimum": 0, "description": "Processing time of this ROI."}
+      }
+    },
+    "warnings": {
+      "description": "Free-text notes for humans, e.g. that the evidence gate is not enabled yet.",
+      "type": "array",
+      "items": {"type": "string", "minLength": 1}
+    }
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "semver": {"type": "string", "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"},
+    "unit": {"type": "number", "minimum": 0, "maximum": 1},
+    "method": {"enum": ["attention", "gradcam", "attention_x_gradcam", "perturbation"]},
+    "uri": {"type": "string", "pattern": "^(https?://\\S+|[A-Za-z0-9_][^:\\\\]*)$", "description": "Relative path or http(s) URL; never an absolute local path."},
+    "evidence_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["evidence_id", "rank", "patch_index", "grid", "bbox", "importance", "method", "delta_p_blur",
+                   "verified", "evidence_score", "crop_uri"],
+      "properties": {
+        "evidence_id": {"type": "string", "pattern": "^E[1-9][0-9]*$", "description": "E1, E2, ... in rank order; cited as [E1] in KLTN reports."},
+        "rank": {"type": "integer", "minimum": 1},
+        "patch_index": {"type": "integer", "minimum": 0, "maximum": 24},
+        "grid": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "integer", "minimum": 0, "maximum": 4}, "description": "[row, col]."},
+        "bbox": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"type": "integer", "minimum": 0, "maximum": 1280}, "description": "[x1, y1, x2, y2] in ROI pixels."},
+        "importance": {"type": "number", "description": "Score of this patch by the explanation method."},
+        "method": {"$ref": "#/$defs/method"},
+        "delta_p_blur": {"type": "number", "minimum": -1, "maximum": 1, "description": "Drop of the predicted-class calibrated probability when only this patch is Gaussian-blurred."},
+        "verified": {"type": "boolean", "description": "delta_p_blur >= faithfulness.tau."},
+        "evidence_score": {"$ref": "#/$defs/unit", "description": "Contribution to the model decision; not a probability of disease."},
+        "crop_uri": {"oneOf": [{"$ref": "#/$defs/uri"}, {"type": "null"}]}
+      }
+    }
+  }
+}
