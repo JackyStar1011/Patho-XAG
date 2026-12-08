@@ -8,6 +8,7 @@
 5. a licence paragraph for the report
 Writes markdown and CSV/JSON under <output>/rq3_addendum/.
 """
+from pathlib import Path
 import re
 
 import numpy as np
@@ -114,25 +115,58 @@ def visible_fraction(transform):
     return resize, crop, side
 
 
+def encoder_transform(rq3_root, enc):
+    """(transform repr, source) for one encoder.
+
+    RQ3 records provenance.transform twice, from the same create() call: in features/<enc>/config.json
+    (encode.py) and in benchmarks/<enc>/batch_plan.json (tune.py). Only features_virchow2.tar is restored
+    for the final model, so the other encoders are read from their batch plan instead of downloading
+    their feature archives."""
+    for rel, source in [(f"features/{enc}/config.json", "features"), (f"benchmarks/{enc}/batch_plan.json", "benchmark")]:
+        path = Path(rq3_root) / rel
+        if path.exists():
+            transform = C.load_json(path).get("provenance", {}).get("transform")
+            if transform:
+                return transform, source
+    return None, None
+
+
 def field_of_view(rq3_root, out):
-    lines = ["| Encoder | Resize (cạnh ngắn) | Center crop | Phần cạnh patch được nhìn | Phần diện tích |", "|---|---|---|---|---|"]
-    raw = {}
+    lines = ["| Encoder | Resize (cạnh ngắn) | Center crop | Phần cạnh patch được nhìn | Phần diện tích | Nguồn |",
+             "|---|---|---|---|---|---|"]
+    raw, missing = {}, []
     for enc in NAMES:
-        path = rq3_root / f"features/{enc}/config.json"
-        if not path.exists():
+        transform, source = encoder_transform(rq3_root, enc)
+        if transform is None:
+            missing.append(enc)
             continue
-        transform = C.load_json(path).get("provenance", {}).get("transform")
-        raw[enc] = transform
+        raw[enc] = dict(transform=transform, source=source)
         resize, crop, side = visible_fraction(transform)
         if side is None:
-            lines.append(f"| {NAMES[enc]} | ? | ? | xem transform gốc | ? |")
+            lines.append(f"| {NAMES[enc]} | ? | ? | xem transform gốc | ? | {source} |")
         else:
-            lines.append(f"| {NAMES[enc]} | {resize} | {crop or 'không'} | {vn(100 * side, 1)}% | {vn(100 * side ** 2, 1)}% |")
-    C.save_json(out / "transforms_raw.json", raw)
+            lines.append(f"| {NAMES[enc]} | {resize} | {crop or 'không'} | {vn(100 * side, 1)}% | {vn(100 * side ** 2, 1)}% | {source} |")
+    # the two records must agree wherever both exist (always true for virchow2)
+    agree = {}
+    for enc in NAMES:
+        a, b = (Path(rq3_root) / f"features/{enc}/config.json", Path(rq3_root) / f"benchmarks/{enc}/batch_plan.json")
+        if a.exists() and b.exists():
+            agree[enc] = (C.load_json(a).get("provenance", {}).get("transform")
+                          == C.load_json(b).get("provenance", {}).get("transform"))
+    C.save_json(out / "transforms_raw.json", dict(transforms=raw, features_vs_benchmark_agree=agree, missing=missing))
     text = "\n".join(lines)
-    (out / "field_of_view.md").write_text(
-        "Parsed from features/<encoder>/config.json (provenance.transform). Check transforms_raw.json by eye.\n\n"
-        + text + "\n", encoding="utf-8")
+    note = ("Parsed from provenance.transform in features/<encoder>/config.json (source 'features') or, when that "
+            "archive was not restored, benchmarks/<encoder>/batch_plan.json (source 'benchmark'); both come from the "
+            "same create() call in RQ3. Check transforms_raw.json by eye.")
+    if agree:
+        note += " features and benchmark records agree for: " + ", ".join(f"{NAMES[e]} ({'yes' if v else 'NO'})" for e, v in agree.items()) + "."
+    if missing:
+        note += " Missing (no record found): " + ", ".join(NAMES[e] for e in missing) + "."
+    (out / "field_of_view.md").write_text(note + "\n\n" + text + "\n", encoding="utf-8")
+    if missing:
+        text += "\nMissing: " + ", ".join(missing)
+    if agree:
+        text += "\nfeatures vs benchmark transform agree: " + ", ".join(f"{e}={v}" for e, v in agree.items())
     return text
 
 
