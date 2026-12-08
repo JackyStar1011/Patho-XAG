@@ -1,0 +1,64 @@
+{
+  "task": "viec 19: pixel-level masks in CAMEL",
+  "root_name": "Dataset/CAMEL",
+  "created_at": "2026-12-08T14:48:42+00:00",
+  "n_files": 15400,
+  "total_gb": 32.98,
+  "by_extension": {
+    ".png": 15392,
+    ".ini": 7,
+    ".csv": 1
+  },
+  "n_folders": 7,
+  "largest_folders": {
+    "patches-2": 3202,
+    "patches-5": 3162,
+    "patches-0": 2571,
+    "patches-4": 2518,
+    "patches-3": 2215,
+    "patches-1": 1730,
+    ".": 2
+  },
+  "roi_images_matching_audit": 15392,
+  "audit_roi_images": 15403,
+  "audit_rois_missing": 11,
+  "audit_rois_missing_used_in_dedup": 0,
+  "audit_rois_missing_examples": [
+    "image_000112_10240_29440.png",
+    "image_000112_29440_10240.png",
+    "image_000112_30720_30720.png",
+    "image_000112_52480_29440.png",
+    "image_000112_7680_11520.png",
+    "image_000112_8960_30720.png",
+    "image_000141_15360_8960.png",
+    "image_000141_33280_7680.png",
+    "image_000141_52480_29440.png",
+    "image_000141_52480_30720.png",
+    "image_000160_25600_20480.png"
+  ],
+  "annotation_file_heads": [
+    {
+      "file": "label.csv",
+      "lines": 15403,
+      "first_lines": [
+        "image_000001_10240_25600.png,0",
+        "image_000001_10240_26880.png,0",
+        "image_000001_10240_28160.png,0"
+      ]
+    }
+  ],
+  "extra_images": 0,
+  "extra_image_examples": [],
+  "extra_image_modes": [],
+  "mask_named": 1,
+  "mask_named_examples": [
+    "label.csv"
+  ],
+  "mask_named_images": 0,
+  "annotation_files": 1,
+  "annotation_file_examples": [
+    "label.csv"
+  ],
+  "masks_found": false,
+  "verdict": "Khong co mat na pixel: chi co nhan muc anh; khong do pointing game / IoU, ghi vao phan han che"
+}

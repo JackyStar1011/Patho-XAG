@@ -1,0 +1,76 @@
+# RQ4 – Độ trung thực của bằng chứng (Phần E–F)
+
+**Câu hỏi:** bốn cách chỉ ra patch quan trọng (X1 attention, X2 Grad-CAM, X3 attention × Grad-CAM, X4 làm mờ từng patch)
+có thật sự chỉ đúng những patch mà mô hình cuối (Virchow2 đóng băng + TransMIL, 5 seed) dựa vào để quyết định không,
+và có thể biến chúng thành bằng chứng **đã kiểm chứng** cho Evidence Contract v1 hay không.
+
+Giao thức được chốt ở việc 20 **trước khi** xem bất kỳ kết quả RQ4 nào, trong `config.json` (phiên bản `rq4-v1`).
+Code tính toán nằm trong package (`src/pathoxag/evidence.py`), nên Evidence Engine dùng đúng cách tính của RQ4.
+Đổi một giá trị sau khi đã chạy đầy đủ thì phải nâng phiên bản và chạy lại toàn bộ.
+
+## 1. Giao thức (các lựa chọn đã chốt)
+
+| # | Mục | Lựa chọn | Lý do |
+|---|---|---|---|
+| 1 | Xác suất được theo dõi | P(lớp được dự đoán) đã hiệu chỉnh: p = sigmoid(trung bình logit 5 seed / T); lớp dự đoán theo ngưỡng của decision rule | Đúng con số mà quy tắc quyết định và contract dùng |
+| 2 | Cách "xóa" một patch | Làm mờ Gaussian σ = 10 px (truncate 3, phản xạ ở biên) trên từng patch 256 px, rồi mã hóa lại bằng Virchow2 | Góp ý GVHD: perturbation bằng làm mờ; giữ màu và bố cục, xóa chi tiết nhân/tuyến |
+| 3 | Độ nhạy theo σ | σ = 5 và 20 trên 100 ROI val (chỉ báo cáo, không đổi σ chính) | Cho thấy kết luận không phụ thuộc một giá trị σ |
+| 4 | X1 attention | Lớp TransMIL thứ 2 (lớp cuối), hàng của token CLS → 25 patch, trung bình các head | Lớp cuối gần quyết định nhất |
+| 5 | X2 Grad-CAM | Trên 25 token patch sau `_fc1` (512 kênh), mục tiêu = logit lớp dự đoán | Mức patch của TransMIL; trọng số không nhận gradient |
+| 6 | X3 | Tích X1 × X2 đã chuẩn hóa | Kết hợp "mô hình nhìn vào đâu" và "điều gì đẩy quyết định" |
+| 7 | X4 perturbation | Δp khi chỉ làm mờ đúng patch đó | Đo trực tiếp, đắt nhất |
+| 8 | Chuẩn hóa | Mỗi seed: cắt ở 0, chia tổng 25 patch; điểm ensemble = trung bình seed (X4: Δp của ensemble) | So sánh được giữa các phương pháp |
+| 9 | Deletion / insertion | 25 bước (làm mờ dần theo thứ tự điểm; insertion bắt đầu từ ROI mờ hết), AUC hình thang trên [0, 1], AOPC 5 bước đầu | Chuẩn trong tài liệu XAI |
+| 10 | Mốc so sánh | 10 thứ tự ngẫu nhiên mỗi ROI, seed cố định theo `roi_id` | Phương pháp phải tốt hơn ngẫu nhiên mới có nghĩa |
+| 11 | Phương pháp thắng | Deletion AUC trung bình thấp nhất trên **val**; chênh ≤ 0,01 coi là hòa, khi hòa chọn cách rẻ hơn (X1 < X2 < X3 < X4) | Chọn trên val, báo cáo trên test |
+| 12 | Ngưỡng τ | Phân vị 95 của Δp khi làm mờ **một patch mô ngẫu nhiên** (tỉ lệ mô ≥ 0,10), 20 lượt rút mỗi ROI val | "Đã kiểm chứng" = tác động lớn hơn 95% patch mô bất kỳ |
+| 13 | Cổng kiểm chứng | Xét top-5 patch có tỉ lệ mô ≥ 0,10 của phương pháp thắng; patch đạt khi Δp ≥ τ; `n_verified` = số patch đạt | Patch nền không bao giờ được tính là bằng chứng |
+| 14 | Ca Normal | Vẫn giải thích (mục tiêu = lớp normal) nhưng cổng không áp dụng | Decision rule chỉ đòi bằng chứng cho dự đoán adenoma |
+| 15 | Evidence score | 0,5 · s_i / max_j s_j + 0,5 · clip(Δp_i / max(max Δp top-5, τ), 0, 1) | Gộp xếp hạng và tác động thật, trong [0, 1]; không phải xác suất bệnh |
+| 16 | Độ ổn định | Cả **5 seed** (proposal ghi 3): Spearman trên 25 điểm và IoU top-5, trung bình 10 cặp seed | Đã có đủ 5 checkpoint |
+| 17 | Tập đánh giá | Toàn bộ val 2.165 và test 2.185 ROI; chỉ số bỏ các ROI bị từ chối vì thiếu mô; `evidence_summary_*.csv` có đủ mọi ROI | Đủ cỡ mẫu, khớp quy tắc quyết định |
+| 18 | Grad-CAM trong patch | Virchow2 `blocks[-1]`, lưới 16 × 16, chỉ cho 6 ca minh họa + 200 ROI test ngẫu nhiên | Đắt (lan truyền ngược qua ViT-H); chỉ cần cho hình và kiểm tra đường tắt |
+| 19 | Định vị (pointing game, IoU) | Không làm: CAMEL chỉ có nhãn mức ảnh (việc 19, `docs/reports/rq4/camel_mask_survey.json`) | Ghi vào phần hạn chế |
+| 20 | Khoảng tin cậy | Bootstrap theo WSI, 2.000 mẫu, seed 20261117 | ROI cùng WSI không độc lập |
+| 21 | Kiểm tra tái lập | Logit từ cache đặc trưng RQ3 phải khớp Phần B (≤ 1e-4); mã hóa lại 20 ROI gốc, cosine ≥ 0,9999 | Bảo đảm RQ4 giải thích đúng mô hình đã chốt |
+
+Mô hình luôn đóng băng: gradient chỉ lấy theo đầu vào và activation, không tham số nào nhận gradient, tính bằng FP32
+(tắt TF32 trên GPU).
+
+## 2. Chạy
+
+```powershell
+python experiments/rq4/code/check_masks.py --camel-root "G:/My Drive/capstone_project/Dataset/CAMEL"   # việc 19
+python experiments/rq4/code/run_all.py --smoke --device cpu      # việc 21: 4 ROI trên laptop, khoảng 10 phút
+python experiments/rq4/code/run_all.py --device cuda             # Phần F: toàn bộ trên GPU thuê, khoảng 1–3 giờ
+```
+
+`run_all.py` chạy lần lượt:
+
+| Bước | Script | Làm gì | Kết quả trong `outputs/rq4/<run>/` |
+|---|---|---|---|
+| check | `check.py` | Kiểm tra đầu vào: package ≥ 0.2.0, bundle, trọng số Virchow2 trong cache, đặc trưng RQ3, kết quả Phần B, ảnh, GPU, ổ đĩa | `check.json` |
+| compute | `compute.py` | Mỗi ROI: lấy đặc trưng gốc từ cache RQ3, so logit với Phần B, làm mờ + mã hóa 25 patch, chạy X1–X4 và các đường cong; thêm σ phụ, Grad-CAM trong patch, kiểm tra mã hóa lại | `rois/`, `sigma/`, `pixel/`, `encode_check.json` |
+| summarize | `summarize.py` | τ, phương pháp thắng, chỉ số + CI, cổng kiểm chứng, độ ổn định, đường tắt, độ nhạy σ | `summary/` |
+| figures | `figures.py` | Đường deletion/insertion, độ ổn định, ca minh họa, contact sheet 50 patch | `figures/` |
+| report | `report.py` | Báo cáo tiếng Việt | `summary/RQ4_REPORT.md` |
+
+Chạy lại đúng lệnh cũ khi bị ngắt: ROI đã xong (file `.npz` kèm mã băm của `config.json`) được bỏ qua.
+`--stages summarize figures report` chạy lại một vài bước. Đường dẫn lấy từ `experiments/final/local_paths.json`
+(`rq3_output`, `data`) hoặc `--rq3-output`, `--data`; thư mục kết quả `--output-root` (mặc định `outputs/rq4`,
+không vào Git). Trọng số Virchow2 chỉ được đọc từ bộ nhớ đệm Hugging Face (tải bằng `python -m pathoxag fetch-encoder`)
+hoặc thư mục trong biến `PATHOXAG_VIRCHOW2_DIR`; không bao giờ ghi token vào code hay log.
+
+## 3. Đầu ra dùng ở phần sau
+
+- `summary/evidence_summary_val.csv`, `evidence_summary_test.csv` (`roi_id`, `n_verified`) → `step5_decision.py
+  --evidence-dir` bật cổng bằng chứng (Phần G).
+- `summary/tau.json` (τ, phương pháp thắng, k, ngưỡng mô) → Evidence Engine (Phần H) qua `evidence.contract_blocks()`.
+- `figures/contact_sheet_labels.csv` → gán nhãn bằng mắt (mô / nền / mực / artifact / khác) ở Phần G.
+- Sau lần chạy đầy đủ, chép `summary/` và `figures/` (trừ file lớn) vào `docs/reports/rq4/` rồi commit.
+
+## 4. Kiểm tra
+
+```powershell
+python -m unittest discover -s tests     # test_evidence.py, test_rq4.py cùng các test cũ; CPU, không cần ảnh
+```

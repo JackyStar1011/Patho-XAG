@@ -1,0 +1,118 @@
+{
+  "version": "rq4-v1",
+  "frozen": "Fixed in việc 20 before any RQ4 result was seen; changing a value after the full run means a new version and a new run.",
+  "model": {
+    "bundle": "models/pathoxag-v1",
+    "seeds": [42, 43, 44, 45, 46],
+    "probability": "calibrated ensemble P(predicted class): p = sigmoid(mean seed logit / T); predicted class from decision_rule threshold"
+  },
+  "data": {
+    "select_on": "val",
+    "report_on": "test",
+    "original_features": "rq3_cache",
+    "metrics_exclude_insufficient_tissue": true,
+    "evidence_summary_covers_all_rois": true
+  },
+  "blur": {
+    "sigma_px": 10,
+    "truncate": 3.0,
+    "padding": "reflect without repeating the edge pixel (torch reflect = scipy mirror)",
+    "applied_to": "each 256 px patch on its own, before the Virchow2 transform"
+  },
+  "sigma_sensitivity": {
+    "sigmas_px": [5, 20],
+    "split": "val",
+    "n_rois": 100,
+    "seed": 42,
+    "note": "reported only; does not change sigma_px"
+  },
+  "methods": {
+    "X1": {"name": "attention", "transmil_layer": 2, "heads": "mean", "row": "CLS token"},
+    "X2": {"name": "gradcam", "activation": "TransMIL _fc1 output, 25 patch tokens x 512 channels (after ReLU)"},
+    "X3": {"name": "attention_x_gradcam", "formula": "X1 * X2, renormalised"},
+    "X4": {"name": "perturbation", "score": "delta_p of blurring only that patch"},
+    "normalisation": "per seed: clip at 0, divide by the sum over the 25 patches; ensemble score = mean over seeds (X4: delta_p of the ensemble)"
+  },
+  "faithfulness": {
+    "steps": 25,
+    "random_orders": 10,
+    "random_seed": 42,
+    "random_seed_rule": "per ROI: numpy default_rng([random_seed, first 8 hex digits of sha256(roi_id)])",
+    "aopc_steps": 5,
+    "auc": "trapezoid over k = 0..25 blurred patches, x scaled to [0, 1]",
+    "insertion_start": "all 25 patches blurred"
+  },
+  "winner": {
+    "metric": "deletion_auc",
+    "split": "val",
+    "tie_margin": 0.01,
+    "cost_order": ["X1", "X2", "X3", "X4"],
+    "rule": "lowest mean val deletion AUC; any method within tie_margin of that value is tied, and the cheapest tied method (first in cost_order) wins"
+  },
+  "gate": {
+    "top_k": 5,
+    "min_patch_tissue": 0.10,
+    "tau": {
+      "percentile": 95,
+      "split": "val",
+      "pool": "delta_p of one random patch with tissue >= min_patch_tissue, drawn draws_per_roi times per val ROI",
+      "draws_per_roi": 20,
+      "seed": 42
+    }
+  },
+  "normal_cases": {
+    "explain": true,
+    "target": "predicted class (normal)",
+    "gate_applies": false,
+    "note": "the decision rule applies the evidence gate to adenoma predictions only"
+  },
+  "evidence_score": {
+    "weight_score": 0.5,
+    "formula": "w * s_i / max_j s_j + (1 - w) * clip(dp_i / max(max top-k dp, tau), 0, 1)"
+  },
+  "stability": {
+    "seeds": [42, 43, 44, 45, 46],
+    "spearman": "per ROI over the 25 patch scores, mean over the 10 seed pairs",
+    "topk_iou": 5
+  },
+  "pixel_gradcam": {
+    "layer": "Virchow2 blocks[-1] output, 256 patch tokens (16 x 16 grid)",
+    "scope": "illustrative cases + random test sample",
+    "sample_test_rois": 200,
+    "seed": 42,
+    "chunk_gpu": 5,
+    "chunk_cpu": 1
+  },
+  "shortcut_check": {
+    "background_patch_below": 0.10,
+    "contact_sheet_patches": 50,
+    "seed": 42,
+    "labels": ["mo", "nen", "muc", "artifact", "khac"]
+  },
+  "illustrative_cases": {
+    "split": "test",
+    "seed": 42,
+    "groups": {
+      "accept_adenoma_correct": 2,
+      "accept_normal_correct": 1,
+      "uncertain": 1,
+      "accepted_error": 1,
+      "insufficient_tissue": 1
+    }
+  },
+  "localization": {
+    "enabled": false,
+    "survey": "docs/reports/rq4/camel_mask_survey.json",
+    "reason": "CAMEL release has image-level labels only (no pixel masks): no pointing game / IoU; listed as a limitation (việc 19)"
+  },
+  "bootstrap": {"samples": 2000, "seed": 20261117, "unit": "WSI"},
+  "reproduction_check": {"logit_tolerance": 0.0001, "encode_check_rois": 20, "cosine_min": 0.9999},
+  "smoke": {
+    "val": 2,
+    "test": 2,
+    "pixel_gradcam_rois": 1,
+    "sigma_rois": 1,
+    "encode_check_rois": 1,
+    "bootstrap_samples": 50
+  }
+}
