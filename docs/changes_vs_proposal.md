@@ -1,0 +1,8 @@
+# Thay đổi so với proposal và lý do
+
+| Mục trong proposal | Đã làm | Lý do |
+|---|---|---|
+| Theo dõi thí nghiệm bằng MLflow | RQ1, RQ2 ghi MLflow cục bộ trên máy chạy (thư mục `mlruns`, không lưu chung); RQ3, Phần B và RQ4 truy vết bằng file JSON đi cùng kết quả (cấu hình, SHA256 của dữ liệu, split, checkpoint) | Không dựng máy chủ MLflow chung; file JSON nằm cạnh kết quả nên đủ để tái lập và đối chiếu từng con số |
+| Chuẩn hóa màu Macenko và Vahadane (S1) | Macenko và Reinhard | Thư viện torchstain không có Vahadane |
+| Đánh giá định vị bằng chứng (pointing game, IoU) | Không làm; thay bằng kiểm tra đường tắt và gán nhãn 50 patch bằng mắt | CAMEL chỉ có nhãn mức ảnh, không có mặt nạ pixel (`docs/reports/rq4/camel_mask_survey.json`) |
+| Ca Adenoma chỉ được chấp nhận khi có ít nhất một vùng bằng chứng đã kiểm chứng | Cổng bằng chứng ở chế độ tư vấn: Engine vẫn tính và hiển thị bằng chứng, gắn cờ `no_verified_evidence` cho ca adenoma được chấp nhận mà không có bằng chứng, không từ chối vì lý do này | RQ4 rq4-v1: chỉ 11,6% dự đoán adenoma trên test có patch qua τ = 0,0516 (Δp trên thang xác suất bão hòa ở ca mô hình tự tin; đặc điểm adenoma rải trên nhiều patch). Cổng cứng từ chối 1.058 trong 1.104 ca adenoma được chấp nhận trên test, đưa độ phủ test từ 0,791 xuống 0,307 (`hard_gate_counterfactual` trong `docs/reports/final/decision_rule.json`). τ và giao thức RQ4 giữ nguyên; quyết định ngày 09/12/2026 sau khi xem kết quả RQ4 |s
