@@ -17,6 +17,7 @@ ghi kết quả vào `outputs/final/` (thư mục này đã nằm trong `.gitign
 | 7 | `step7_regression.py` | không / có (chế độ engine) | chế độ engine | `regression/expected_final.json` |
 | 8 | `step8_model_card.py` | không | không | `MODEL_CARD.md` |
 | 9 | `step9_stain.py` | có (encode) | có | `s1/s1_report.json` |
+| 10 | `step10_stats.py` | không | không | `stats/ci_main.md`, `stats/ci_main.json` (việc 14, Phần C: CI theo WSI cho RQ1–RQ3, cấu hình ở `stats_config.json`) |
 | Phụ lục | `rq3_addendum.py` | không | không | `rq3_addendum/*.md` |
 
 Các tham số (seed, độ nhạy mục tiêu 0,95, độ phủ mục tiêu 90%, ứng viên ngưỡng mô...) nằm trong

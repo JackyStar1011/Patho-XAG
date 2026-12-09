@@ -1,0 +1,130 @@
+{
+  "version": "stats-v1",
+  "purpose": "Việc 14 (Phần C): khoảng tin cậy theo WSI cho các so sánh chính của RQ1–RQ3. Chốt trước khi chạy; đổi gì phải ghi lý do vào báo cáo.",
+  "bootstrap_samples": 2000,
+  "bootstrap_seed": 20261117,
+  "ci_method": "BCa trên bootstrap theo cụm WSI (gia tốc từ jackknife bỏ từng WSI); kèm khoảng phân vị để đối chiếu",
+  "ensemble": "trung bình logit của các seed trên từng ROI",
+  "equivalence": {
+    "margin_auroc": 0.01,
+    "test": "TOST: tương đương nếu khoảng tin cậy BCa 90% của chênh lệch AUROC nằm trọn trong (−biên; +biên)",
+    "margin_reason": "0,01 AUROC nhỏ hơn rõ so với chênh lệch giữa hai cách tiếp cận ở E1 (0,0138), nên mức lệch dưới 0,01 được coi là không đáng kể về thực hành; biên này được chọn sau khi đã biết số liệu điểm của E3, nên ghi vào phần hạn chế"
+  },
+  "published_tolerance": 1e-06,
+  "rq1": {
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "configs": [
+      "E1_whole_1280",
+      "E1_mil_1280",
+      "E2_whole_1280",
+      "E2_mil_1280",
+      "E3_whole_640",
+      "E3_whole_320"
+    ],
+    "comparisons": [
+      {
+        "id": "rq1_e1",
+        "a": "E1_mil_1280",
+        "b": "E1_whole_1280",
+        "split": "test",
+        "label": "E1: 25 patch + ABMIL − whole ROI (encoder đóng băng)"
+      },
+      {
+        "id": "rq1_e2",
+        "a": "E2_whole_1280",
+        "b": "E2_mil_1280",
+        "split": "test",
+        "label": "E2: whole ROI − ABMIL (mở layer4)"
+      },
+      {
+        "id": "rq1_e3_640",
+        "a": "E3_whole_640",
+        "b": "E1_whole_1280",
+        "split": "test",
+        "label": "E3: whole 640 − whole 1280",
+        "equivalence": true
+      },
+      {
+        "id": "rq1_e3_320",
+        "a": "E3_whole_320",
+        "b": "E1_whole_1280",
+        "split": "test",
+        "label": "E3: whole 320 − whole 1280",
+        "equivalence": true
+      }
+    ]
+  },
+  "rq2": {
+    "seeds": [
+      42,
+      43,
+      44,
+      45,
+      46
+    ],
+    "configs": [
+      "mean",
+      "max",
+      "abmil",
+      "clam",
+      "transmil"
+    ],
+    "comparisons": [
+      {
+        "id": "rq2_transmil_abmil",
+        "a": "transmil",
+        "b": "abmil",
+        "split": "test",
+        "label": "TransMIL − ABMIL"
+      },
+      {
+        "id": "rq2_transmil_max",
+        "a": "transmil",
+        "b": "max",
+        "split": "test",
+        "label": "TransMIL − Max"
+      },
+      {
+        "id": "rq2_transmil_max_val",
+        "a": "transmil",
+        "b": "max",
+        "split": "val",
+        "label": "TransMIL − Max trên validation"
+      }
+    ]
+  },
+  "rq3": {
+    "seeds": [
+      42,
+      43,
+      44,
+      45,
+      46
+    ],
+    "configs": [
+      "virchow2",
+      "phikonv2",
+      "uni"
+    ],
+    "comparisons": [
+      {
+        "id": "rq3_virchow2_phikonv2",
+        "a": "virchow2",
+        "b": "phikonv2",
+        "split": "test",
+        "label": "Virchow2 − Phikon-v2"
+      },
+      {
+        "id": "rq3_virchow2_uni",
+        "a": "virchow2",
+        "b": "uni",
+        "split": "test",
+        "label": "Virchow2 − UNI"
+      }
+    ]
+  }
+}
