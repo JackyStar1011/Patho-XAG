@@ -1,4 +1,8 @@
-"""Step 8: write MODEL_CARD.md from the JSON results of steps 1-6 (numbers are never typed by hand)."""
+"""Step 8: write MODEL_CARD.md from the JSON results of steps 1-6 and of RQ4 (numbers are never typed by hand).
+
+The evidence section reads the committed RQ4 results (docs/reports/rq4: summary/rq4_results.json,
+summary/tau.json, shortcut_labels.json); without them it says that RQ4 is pending.
+"""
 import fcommon as C
 
 
@@ -22,8 +26,64 @@ def ci(v):
     return f"{f4(v['auroc'])} (CI95 {f4(v['ci95'][0])}–{f4(v['ci95'][1])})"
 
 
+METHOD_VI = {"attention": "attention của TransMIL", "gradcam": "Grad-CAM mức patch",
+             "attention_x_gradcam": "attention × Grad-CAM", "perturbation": "làm mờ từng patch"}
+LABEL_VI = {"mo": "mô", "nen": "nền", "muc": "mực", "artifact": "artifact", "khac": "khác"}
+
+
+def mean_ci(row, key):
+    lo, hi = row[f"{key}_ci"]
+    return f"{f4(row[key])} (CI95 {f4(lo)}–{f4(hi)})"
+
+
+def evidence_section(rq4_dir):
+    """Markdown of the RQ4 evidence section, from the committed RQ4 results."""
+    results, tau_file = rq4_dir / "summary/rq4_results.json", rq4_dir / "summary/tau.json"
+    if not (results.exists() and tau_file.exists()):
+        return ("## 7. Bằng chứng (RQ4)\n- Chưa có kết quả RQ4 trong `docs/reports/rq4`; cổng bằng chứng chưa bật. "
+                "Chạy lại bước 8 sau Phần G.\n")
+    r, t = C.load_json(results), C.load_json(tau_file)
+    w = r["winner"]
+    name = METHOD_VI.get(r["winner_name"], r["winner_name"])
+    rows = {(x["split"], x["method"]): x for x in r["faithfulness"]}
+    test = rows[("test", w)]
+    stab = {(x["split"], x["method"]): x for x in r["stability"]}.get(("test", w))
+    val_auc = ", ".join(f"{m} {f4(v)}" for m, v in r["winner_selection"]["values"].items())
+    gate = r["gate"]
+    lines = [
+        f"## 7. Bằng chứng (RQ4, {r['version']})",
+        f"- Cách chỉ ra patch quan trọng: {w} ({name}), chọn trên val theo deletion AUC thấp nhất (chênh ≤ 0,01 coi là "
+        f"hòa, khi hòa chọn cách rẻ hơn). Deletion AUC trên val: {val_auc}.",
+        f"- Bằng chứng đã kiểm chứng: trong {t['top_k']} patch xếp đầu có tỉ lệ mô ≥ {num(t['min_patch_tissue'])}, patch "
+        f"nào khi làm mờ riêng (Gauss σ = {num(t['sigma_px'])} px) làm xác suất của lớp dự đoán giảm ít nhất "
+        f"τ = {f4(t['tau'])}; τ là phân vị {t['percentile']} của mức giảm khi làm mờ một patch mô ngẫu nhiên trên val.",
+        f"- Độ trung thực trên test ({r['n_metric_rois']['test']} ROI đủ mô): deletion AUC {mean_ci(test, 'deletion_auc')}, "
+        f"thứ tự ngẫu nhiên {f4(test['random_deletion_auc'])}; lợi thế so với ngẫu nhiên "
+        f"{mean_ci(test, 'deletion_gain')}. Insertion AUC {f4(test['insertion_auc'])}, ngẫu nhiên "
+        f"{f4(test['random_insertion_auc'])}.",
+        f"- Dự đoán adenoma có ít nhất một bằng chứng đã kiểm chứng: val {pct(gate['val']['adenoma_with_verified'])}, "
+        f"test {pct(gate['test']['adenoma_with_verified'])} ({gate['test']['adenoma_predictions']} dự đoán adenoma "
+        f"đủ mô trên test). Dự đoán adenoma không có bằng chứng nào bị từ chối với lý do `no_verified_evidence` (mục 6).",
+    ]
+    if stab:
+        lines.append(f"- Độ ổn định giữa 5 seed trên test: Spearman {f4(stab['spearman'])}, IoU top-{t['top_k']} "
+                     f"{f4(stab['topk_iou'])}.")
+    labels = rq4_dir / "shortcut_labels.json"
+    if labels.exists():
+        lab = C.load_json(labels)
+        counts = ", ".join(f"{LABEL_VI.get(k, k)} {v}" for k, v in lab["labels"].items())
+        lo, hi = lab["shortcut_rate_ci95_wilson"]
+        lines.append(f"- Kiểm tra bằng mắt {lab['n']} patch bằng chứng chọn ngẫu nhiên trên test: {counts}; tỉ lệ rơi vào "
+                     f"nền, mực hoặc artifact {pct(lab['shortcut_rate'])} (CI95 Wilson {pct(lo)}–{pct(hi)}).")
+    lines.append("- Bằng chứng cho biết vùng ảnh ảnh hưởng tới quyết định của mô hình, không phải vùng tổn thương đã được "
+                 "bác sĩ xác nhận; CAMEL không có mặt nạ pixel nên chưa đo được định vị.")
+    return "\n".join(lines) + "\n"
+
+
 def main():
-    args = C.parse_args(__doc__)
+    args = C.parse_args(__doc__, lambda p: p.add_argument(
+        "--rq4-dir", type=C.Path, default=C.REPO / "docs/reports/rq4",
+        help="committed RQ4 results (summary/rq4_results.json, summary/tau.json, shortcut_labels.json)"))
     need = ["final_model", "calibration", "thresholds", "tissue_gate", "decision_rule", "data_checks"]
     j = {n: C.load_json(C.require(args.output / f"{n}.json", f"Run the step that writes {n}.json first.")) for n in need}
     m, cal, th, gate, rule, data = (j[n] for n in need)
@@ -68,22 +128,23 @@ def main():
 ## 6. Quy tắc quyết định ({rule['version']})
 1. Lượng mô trung bình < {num(gate['tissue_min'])} → từ chối, lý do `insufficient_tissue`.
 2. P(adenoma) đã hiệu chỉnh nằm trong [{f4(rule['uncertain_band_probability'][0])}; {f4(rule['uncertain_band_probability'][1])}) → từ chối, lý do `uncertain` (độ phủ mục tiêu trên val {pct(th['uncertainty']['target_coverage'])}).
-3. Dự đoán adenoma mà không có bằng chứng nào qua cổng kiểm chứng → từ chối, lý do `no_verified_evidence` (trạng thái: {rule['evidence_status']}).
+3. Dự đoán adenoma mà không có bằng chứng nào qua cổng kiểm chứng → từ chối, lý do `no_verified_evidence` ({"đã bật, dùng kết quả RQ4, xem mục 7" if rule['rule']['evidence']['enabled'] else "chưa bật, chờ RQ4"}).
 4. Ngưỡng adenoma: P ≥ {f4(th['threshold'])}, chọn trên val để độ nhạy ≥ {num(th['target_sensitivity'])} (ngưỡng Youden để so sánh: {f4(th['youden_threshold'])}).
 
 Trên test: độ phủ {pct(ev['coverage'])}; số ca từ chối: {', '.join(f"{REASON_VI[k]} {v}" for k, v in ev['abstain_by_reason'].items())}; trên các ca được chấp nhận: độ nhạy {f4(ev['accepted']['sensitivity'])}, độ đặc hiệu {f4(ev['accepted']['specificity'])}, độ chính xác {f4(ev['accepted']['accuracy'])}; bỏ sót {ev['accepted']['missed_adenoma']} ROI adenoma.
 
-## 7. Giới hạn
+{evidence_section(args.rq4_dir)}
+## 8. Giới hạn
 - Chỉ huấn luyện và đánh giá trên CAMEL; chưa kiểm chứng ngoài bộ dữ liệu này, chưa độc lập theo bệnh nhân.
 - Lượng mô tự nó đã dự đoán nhãn khá tốt (mục 4), vì vậy bằng chứng cần được kiểm tra không chỉ là "nhiều mô".
 - "Bằng chứng đã kiểm chứng" nghĩa là vùng ảnh ảnh hưởng đến quyết định của mô hình, không có nghĩa là vùng đó đúng về mặt bệnh học.
 - ECE và ngưỡng được chọn trên val; tập test chỉ dùng để báo cáo.
 
-## 8. Giấy phép và phát hành
+## 9. Giấy phép và phát hành
 - {m['encoder']} được phát hành theo CC-BY-NC-ND 4.0, chỉ dùng cho nghiên cứu học thuật phi thương mại; không phân phối lại trọng số. Mô hình huấn luyện trên đầu ra của {m['encoder']} được coi là sản phẩm phái sinh, không dùng thương mại.
 - Repo và Docker image không chứa trọng số {m['encoder']}; người dùng tự xin quyền truy cập trên Hugging Face và tải bằng token của mình.
 
-## 9. Truy vết
+## 10. Truy vết
 | Seed | Checkpoint | SHA256 | Epoch |
 |---|---|---|---|
 {checkpoints}

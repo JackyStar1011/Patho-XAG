@@ -7,7 +7,8 @@ Each result is compared with what RQ3 and Phần B stored for the same test ROI:
   features           vs RQ3 features/virchow2 (GPU, float32)    cosine >= 0.9999 for every patch
   logits             vs docs/reports/final/predictions/test.csv |diff| <= 0.01
   P(adenoma) cal.    vs docs/reports/final/decisions/test.csv   |diff| <= 0.001
-  decision + reason  vs docs/reports/final/decisions/test.csv   identical
+  decision + reason  vs docs/reports/final/decisions/test.csv   identical (the contracts here are prediction
+                     only, so a ROI that Phần G abstained for no_verified_evidence is expected as accept)
 and the contract must pass validate(). One ROI per decision path (accept adenoma, accept normal,
 uncertain, insufficient tissue), chosen with seed 42; or pass --rois.
 """
@@ -112,13 +113,16 @@ def main():
         logit_diff = max(abs(p["logits_per_seed"][s] - float(pred.loc[roi, f"logit_s{s}"])) for s in seeds)
         prob_diff = abs(p["prob_calibrated"] - float(dec.loc[roi, "prob_calibrated"]))
         reason = dec.loc[roi, "reason"] if isinstance(dec.loc[roi, "reason"], str) else None
-        same_decision = (p["decision"], p["abstain_reason"], p["label"]) == (dec.loc[roi, "decision"], reason,
+        expected_decision = dec.loc[roi, "decision"]
+        if reason == "no_verified_evidence":  # prediction-only contracts never apply the evidence gate
+            expected_decision, reason = "accept", None
+        same_decision = (p["decision"], p["abstain_reason"], p["label"]) == (expected_decision, reason,
                                                                             dec.loc[roi, "pred_label"])
         row = dict(group=group, roi_id=roi, seconds=round(seconds, 1), tissue=contract["quality"]["tissue_fraction"],
                    max_tissue_diff=tissue_diff, otsu_same=bool(otsu_same), min_feature_cosine=float(cos.min()),
                    max_feature_diff=feature_diff, max_logit_diff=logit_diff, prob_calibrated=p["prob_calibrated"],
                    prob_diff=prob_diff, decision=p["decision"], reason=p["abstain_reason"],
-                   expected_decision=dec.loc[roi, "decision"], expected_reason=reason, same_decision=bool(same_decision))
+                   expected_decision=expected_decision, expected_reason=reason, same_decision=bool(same_decision))
         rows.append(row)
         for ok, text in [(tissue_diff <= TOL["tissue"] and otsu_same, "tissue survey differs"),
                          (cos.min() >= TOL["cosine"], f"feature cosine {cos.min():.6f} < {TOL['cosine']}"),

@@ -9,4 +9,4 @@ of RQ4: X1-X4 scores, deletion/insertion, verification gate, in-patch Grad-CAM (
 Importing the package does not import torch; each module imports what it needs.
 """
 
-__version__ = "0.2.0"
+__version__ = "0.2.1"

@@ -1,12 +1,15 @@
-"""Tests for the model bundle and the prediction-only Engine path (việc 18).
+"""Tests for the model bundle and the prediction-only Engine path (việc 18), and bundle 1.1.0 with the
+RQ4 evidence settings (việc 28).
 
 A tiny fake RQ3 output (2 seeds, random TransMIL weights) and fake Phần B JSON files stand in for
 the real ones; Virchow2 is not loaded (features are given directly). The real bundle is checked by
 python -m pathoxag verify-bundle and scripts/check_package_images.py.
 """
+import hashlib
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -150,6 +153,119 @@ class BundleTests(unittest.TestCase):
         self.assertEqual(contract["prediction"]["decision"], expected["decision"])
         with self.assertRaises(ValueError):
             predictor.analyze_bytes(image.read_bytes(), "x", features=features[:, :100])
+
+
+def make_gated(folder, final):
+    """Phần G inputs: the decision rule with the evidence gate on and a committed-like RQ4 summary."""
+    gated, summary = folder / "final_gated", folder / "rq4" / "summary"
+    shutil.copytree(final, gated)
+    summary.mkdir(parents=True)
+    config = json.loads((ROOT / "experiments/rq4/config.json").read_text(encoding="utf-8"))
+    for split, rows in [("val", "roi_id,n_verified\na,1\nb,0\n"), ("test", "roi_id,n_verified\nc,2\nd,0\n")]:
+        (summary / f"evidence_summary_{split}.csv").write_bytes(rows.encode())
+    sources = {s: hashlib.sha256((summary / f"evidence_summary_{s}.csv").read_bytes()).hexdigest() for s in ("val", "test")}
+    tau = dict(tau=0.0123, percentile=95, draws=100, sigma_px=10, winner="X1", top_k=5, min_patch_tissue=0.1)
+    (summary / "tau.json").write_text(json.dumps(tau), encoding="utf-8")
+    results = dict(version=config["version"], smoke=False, flags=[], tau=tau["tau"], winner="X1",
+                   config_sha256=hashlib.sha256(json.dumps(config, sort_keys=True).encode()).hexdigest())
+    (summary / "rq4_results.json").write_text(json.dumps(results), encoding="utf-8")
+    rule = dict(version="decision-v1", rule=dict(RULE, evidence=dict(RULE["evidence"], enabled=True)),
+                evidence_status="enabled", evidence_sources=sources)
+    (gated / "decision_rule.json").write_text(json.dumps(rule), encoding="utf-8")
+    return gated, summary
+
+
+class EvidenceBundleTests(unittest.TestCase):
+    """Bundle 1.1.0: decision rule with the evidence gate on plus rq4_tau.json and rq4_config.json."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+        cls.folder = Path(cls.tmp.name)
+        cls.rq3, final = make_inputs(cls.folder)
+        cls.final, cls.summary = make_gated(cls.folder, final)
+        cls.out = cls.folder / "models" / "pathoxag-v1"
+        cls.result = run(ROOT / "scripts/build_bundle.py", "--rq3-output", cls.rq3, "--final-dir", cls.final,
+                         "--rq4-summary", cls.summary, "--out", cls.out)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def test_build_with_rq4_settings(self):
+        self.assertEqual(self.result.returncode, 0, self.result.stdout + self.result.stderr)
+        self.assertIn("inputs match the decision rule", self.result.stdout)
+        bundle = B.load(self.out)
+        self.assertEqual(bundle.version, "1.1.0")
+        self.assertTrue(bundle.manifest["decision"]["evidence_gate_enabled"])
+        self.assertIn("rq4_tau.json", bundle.manifest["files"])
+        self.assertIn("rq4_config.json", bundle.manifest["files"])
+        ev = bundle.evidence
+        self.assertEqual((ev["tau"], ev["winner"], ev["top_k"], ev["protocol"]), (0.0123, "X1", 5, "rq4-v1"))
+        self.assertEqual(ev["config"]["version"], "rq4-v1")
+        cli = run("-m", "pathoxag", "verify-bundle", "--bundle", self.out)
+        self.assertEqual(cli.returncode, 0, cli.stdout + cli.stderr)
+        self.assertIn("evidence gate on", cli.stdout)
+        self.assertIn("evidence (RQ4 rq4-v1): method X1, tau 0.0123", cli.stdout)
+
+    def test_rq4_inputs_must_match_the_rule(self):
+        bad = self.folder / "final_bad"
+        shutil.copytree(self.final, bad)
+        rule = json.loads((bad / "decision_rule.json").read_text(encoding="utf-8"))
+        rule["evidence_sources"]["test"] = "0" * 64
+        (bad / "decision_rule.json").write_text(json.dumps(rule), encoding="utf-8")
+        result = run(ROOT / "scripts/build_bundle.py", "--rq3-output", self.rq3, "--final-dir", bad,
+                     "--rq4-summary", self.summary, "--out", self.folder / "models" / "bad")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("evidence_sources.test differs", result.stdout + result.stderr)
+        self.assertFalse((self.folder / "models" / "bad").exists())
+
+    def test_crlf_checkout_of_the_summary_still_matches(self):
+        crlf = self.folder / "rq4_crlf" / "summary"
+        shutil.copytree(self.summary, crlf)
+        for split in ("val", "test"):
+            path = crlf / f"evidence_summary_{split}.csv"
+            path.write_bytes(path.read_bytes().replace(b"\n", b"\r\n"))
+        result = run(ROOT / "scripts/build_bundle.py", "--rq3-output", self.rq3, "--final-dir", self.final,
+                     "--rq4-summary", crlf, "--out", self.folder / "models" / "crlf")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_gate_and_settings_go_together(self):
+        copy = self.folder / "no_settings"
+        shutil.copytree(self.out, copy)
+        manifest = json.loads((copy / B.MANIFEST).read_text(encoding="utf-8"))
+        del manifest["evidence"]
+        (copy / B.MANIFEST).write_text(json.dumps(manifest), encoding="utf-8")
+        problems, _ = B.check(copy)
+        self.assertTrue(any("no RQ4 evidence settings" in p for p in problems), problems)
+
+    def test_pack_never_overwrites(self):
+        target = self.folder / "pack" / "pathoxag-v1-1.1.0.zip"
+        first = run(ROOT / "scripts/build_bundle.py", "pack", "--out", self.out, "--zip", target, "--rq3-output", self.rq3)
+        self.assertEqual(first.returncode, 0, first.stdout + first.stderr)
+        self.assertIn("(pathoxag-v1 1.1.0)", first.stdout)
+        digest = sha256_file(target)
+        again = run(ROOT / "scripts/build_bundle.py", "pack", "--out", self.out, "--zip", target, "--rq3-output", self.rq3)
+        self.assertNotEqual(again.returncode, 0)
+        self.assertIn("never overwritten", again.stdout + again.stderr)
+        self.assertEqual(sha256_file(target), digest)
+
+    def test_prediction_only_contract_does_not_apply_the_gate(self):
+        from PIL import Image
+        from pathoxag.predictor import Predictor
+        predictor = Predictor(self.out, load_encoder=False)
+        rng = np.random.default_rng(5)
+        image = self.folder / "roi.png"
+        Image.fromarray(rng.integers(0, 256, (1280, 1280, 3), dtype=np.uint8)).save(image)
+        features = rng.normal(size=(25, DIM)).astype(np.float32)
+        contract, _ = predictor.analyze_bytes(image.read_bytes(), "roi", features=features)
+        K.validate(contract)
+        self.assertFalse(contract["decision_rule"]["evidence_gate"]["enabled"])
+        self.assertEqual(contract["evidence_status"], "not_computed")
+        self.assertTrue(any(w.startswith("prediction only") for w in contract["warnings"]), contract["warnings"])
+        logits = predictor.ensemble.logits(features[None])
+        expected = D.decide(logits["ensemble"][0], contract["quality"]["tissue_fraction"], RULE)  # gate off
+        self.assertEqual(contract["prediction"]["decision"], expected["decision"])
 
 
 if __name__ == "__main__":

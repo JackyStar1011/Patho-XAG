@@ -3,6 +3,11 @@
 This is the classification half of the Evidence Engine: image checks, tissue survey, Virchow2
 features, 5-seed TransMIL ensemble, decision rule, contract. The evidence half (RQ4) is added
 in Phần H; until then contracts have evidence_status "not_computed".
+
+A prediction-only contract never applies the evidence gate, even when the bundle's decision rule has
+it on (bundle 1.1.0, after Phần G): no evidence was computed, so the contract records the rule it
+really applied (evidence_gate.enabled = false) and says so in warnings. The full Engine applies the
+gate with the verified evidence of RQ4.
 """
 import hashlib
 import io
@@ -30,6 +35,8 @@ class Predictor:
         self.device = device
         rule_file = self.bundle.decision_rule
         self.rule_version, self.rule = rule_file["version"], rule_file["rule"]
+        # rule applied without evidence (prediction only): the bundle rule with the evidence gate off
+        self.prediction_only_rule = dict(self.rule, evidence=dict(self.rule["evidence"], enabled=False))
         self.ensemble = self.bundle.ensemble(device)
         self.encoder = None
         if load_encoder:
@@ -62,15 +69,19 @@ class Predictor:
                 raise RuntimeError("Predictor was created with load_encoder=False")
             features = self.encoder.encode_roi(roi)
         per_seed, z = self.logits(features)
-        out = D.decide(z, tissue_fraction, self.rule)
+        rule = self.prediction_only_rule
+        out = D.decide(z, tissue_fraction, rule)
         prediction = dict(label=out["label"], prob_raw=out["prob_raw"], prob_calibrated=out["prob_calibrated"],
                           uncertainty=out["uncertainty"], decision=out["decision"],
                           abstain_reason=out["abstain_reason"], margin_logit=out["margin_logit"],
                           logit_ensemble=z, logits_per_seed=per_seed)
         manifest, enc = self.bundle.manifest, self.bundle.encoder
-        rule = self.rule
         warnings = []
-        if not rule["evidence"].get("enabled"):
+        if self.rule["evidence"].get("enabled"):
+            warnings.append(f"prediction only: evidence was not computed, so the evidence gate of {self.rule_version} "
+                            "was not applied; an adenoma accepted here may be abstained (no_verified_evidence) by "
+                            "the full Engine")
+        else:
             warnings.append("evidence gate disabled: decision uses tissue and uncertainty only (RQ4 pending)")
         contract = K.assemble(
             case_id=safe_case_id(case_id),

@@ -17,6 +17,9 @@ cài lại. Docker (Phần H) dùng `pip install .`. Nhóm phụ thuộc `encode
 huggingface-hub, safetensors) chỉ cần khi đọc ảnh bằng Virchow2; nhóm `evidence` (matplotlib) chỉ cần
 để vẽ bản đồ nhiệt; requirements/final.txt đã có sẵn cả hai. Từ phiên bản 0.2.0 (Phần E) có thêm module
 `evidence`: sau khi kéo code mới phải chạy lại `pip install -e .` để Python thấy số phiên bản mới.
+Phiên bản 0.2.1 (Phần G): `bundle.evidence` đọc thiết lập RQ4 (τ, phương pháp thắng, top-k, giao thức)
+trong bundle 1.1.0; contract chỉ có dự đoán không bao giờ áp cổng bằng chứng (xem
+`docs/evidence_contract_v1.md`).
 
 ## Các module
 

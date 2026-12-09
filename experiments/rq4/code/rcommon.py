@@ -87,8 +87,17 @@ class Progress:
 
 # ---------------------------------------------------------------- reference data (Phần B)
 def decisions(split):
-    return pd.read_csv(C.require(REFERENCE / "decisions" / f"{split}.csv", "Phan B results (docs/reports/final) missing."),
-                       dtype={"wsi_id": str})
+    """Phần B decisions as RQ4 rq4-v1 used them: the decision rule without the evidence gate.
+
+    From Phần G on, docs/reports/final/decisions has the evidence gate on. The gate is the last check and only
+    turns accepted adenoma predictions into abstain (no_verified_evidence), so those rows are put back to
+    accept here: ROI lists, groups and tables of RQ4 stay exactly those of the GPU run."""
+    d = pd.read_csv(C.require(REFERENCE / "decisions" / f"{split}.csv", "Phan B results (docs/reports/final) missing."),
+                    dtype={"wsi_id": str})
+    gated = d.reason == "no_verified_evidence"
+    d.loc[gated, "decision"] = "accept"
+    d.loc[gated, "reason"] = np.nan
+    return d.drop(columns=["n_verified"], errors="ignore")
 
 
 def predictions(split):

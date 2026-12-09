@@ -68,12 +68,39 @@ hoặc thư mục trong biến `PATHOXAG_VIRCHOW2_DIR`; không bao giờ ghi tok
 
 - `summary/evidence_summary_val.csv`, `evidence_summary_test.csv` (`roi_id`, `n_verified`) → `step5_decision.py
   --evidence-dir` bật cổng bằng chứng (Phần G).
-- `summary/tau.json` (τ, phương pháp thắng, k, ngưỡng mô) → Evidence Engine (Phần H) qua `evidence.contract_blocks()`.
-- `figures/contact_sheet_labels.csv` → gán nhãn bằng mắt (mô / nền / mực / artifact / khác) ở Phần G.
-- Sau lần chạy đầy đủ, chép `summary/` và `figures/` (trừ file lớn) vào `docs/reports/rq4/` rồi commit.
+- `summary/tau.json` (τ, phương pháp thắng, k, ngưỡng mô) → model bundle 1.1.0 (`rq4_tau.json`, việc 28) →
+  Evidence Engine (Phần H) qua `bundle.evidence` và `evidence.contract_blocks()`.
+- `figures/contact_sheet_labels.csv` → gán nhãn bằng mắt (cột `nhan`: `mo`, `nen`, `muc`, `artifact`, `khac`) ở Phần G.
+- `code/collect_for_git.py` chép kết quả vào `docs/reports/rq4/` để commit (mục 4).
 
-## 4. Kiểm tra
+## 4. Phần G: đưa kết quả vào repo và bật cổng bằng chứng
 
 ```powershell
-python -m unittest discover -s tests     # test_evidence.py, test_rq4.py cùng các test cũ; CPU, không cần ảnh
+python experiments/rq4/code/collect_for_git.py --labels-only                     # việc 25: kiểm 50 nhãn, in bảng đường tắt
+python experiments/rq4/code/collect_for_git.py --archive-sha256 <mã của rq4_full.tar>   # chép vào docs/reports/rq4
+python experiments/final/code/step5_decision.py --evidence-dir outputs/rq4/full/summary  # việc 26
+python experiments/final/code/step7_regression.py                                  # việc 27: 20 ROI hồi quy
+python experiments/final/code/step8_model_card.py                                  # việc 27: model card có mục RQ4
+python experiments/final/code/collect_for_git.py                                   # docs/reports/final, docs/MODEL_CARD.md, tests/regression
+python scripts/build_bundle.py; python scripts/build_bundle.py pack                # việc 28: bundle 1.1.0
+```
+
+`collect_for_git.py` dừng khi đó là lần chạy thử, khi `rq4_results.json` có cờ cảnh báo, khi `config.json` khác
+cấu hình của lần chạy (so `config_sha256`), khi thiếu ROI, hoặc khi còn nhãn trống/sai chính tả. Nó chép `summary/`,
+hình (`*.png`, `contact_sheet_evidence.jpg`, file nhãn đã gán, `cases/`), các file kiểm tra và hai nhật ký (đổi đuôi
+thành `.txt` vì `*.log` bị `.gitignore` chặn) vào `docs/reports/rq4/{summary,figures,run}`, ghi thêm
+`shortcut_labels.json` (đếm nhãn, tỉ lệ đường tắt nền + mực + artifact với khoảng tin cậy Wilson 95%) và `SOURCE.json`
+(mã SHA256 của `rq4_full.tar` trên Drive, danh sách file). Không bao giờ chép `rois/`, `sigma/`, `pixel/` (file
+`.npz`, nằm trong `rq4_full.tar`); dừng nếu `docs/reports/rq4/summary` đã có (chỉ commit một lần).
+
+**Quyết định dùng trong RQ4.** RQ4 rq4-v1 chạy với quy tắc quyết định bản 1 của Phần B (chưa có cổng bằng chứng):
+lớp dự đoán, nhóm ca minh họa, danh sách ROI đều lấy từ đó. Từ Phần G, `docs/reports/final/decisions` có cổng bằng
+chứng; `rcommon.decisions()` trả lại đúng bảng bản 1 (cổng bằng chứng là bước cuối và chỉ đổi ca adenoma được chấp
+nhận thành `no_verified_evidence`, nên chỉ cần đổi các dòng đó về `accept`). `tests/test_phan_g.py` kiểm tra
+danh sách ROI tính lại vẫn trùng `docs/reports/rq4/run/roi_lists.json` của lần chạy GPU.
+
+## 5. Kiểm tra
+
+```powershell
+python -m unittest discover -s tests     # test_evidence.py, test_rq4.py, test_phan_g.py cùng các test cũ; CPU, không cần ảnh
 ```

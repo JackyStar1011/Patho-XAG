@@ -97,8 +97,11 @@ là đường dẫn tuyệt đối trên máy (`C:\...`, `/home/...`).
 - `not_computed`: chỉ có dự đoán (trước khi có RQ4, hoặc chạy hàng loạt chế độ nhanh). Khi đó
   `evidence` = [], `faithfulness` = null, `maps` toàn null. Không dùng được khi cổng bằng chứng đang bật.
 
-Hiện tại (Phần D) cổng bằng chứng `decision_rule.evidence_gate.enabled` = false vì RQ4 chưa chạy;
-Phần G bật cổng và tạo lại model bundle.
+Phần G bật cổng bằng chứng trong quy tắc quyết định và tạo lại model bundle (bản 1.1.0). Khối
+`decision_rule` của contract ghi đúng quy tắc **đã áp dụng** cho contract đó: contract chỉ có dự đoán
+(`python -m pathoxag predict`, `evidence_status` = `not_computed`) luôn có `evidence_gate.enabled` = false,
+kèm một dòng `warnings` nói rằng cổng bằng chứng của bundle chưa được áp dụng vì chưa tính bằng chứng;
+Engine đầy đủ (Phần H) tính bằng chứng rồi mới áp cổng (`enabled` = true, `evidence_status` = `computed`).
 
 ## Quy tắc phiên bản
 

@@ -48,6 +48,10 @@ def cmd_verify_bundle(args):
     print(f"bundle.json sha256 {b.sha256}")
     print(f"seeds {b.seeds}; decision rule {b.manifest['decision']['version']}, evidence gate "
           f"{'on' if b.manifest['decision']['evidence_gate_enabled'] else 'off'}")
+    ev = b.manifest.get("evidence")
+    if ev:
+        print(f"evidence (RQ4 {ev['protocol']}): method {ev['winner']}, tau {ev['tau']:.4f}, top-{ev['top_k']} patches "
+              f"with tissue >= {ev['min_patch_tissue']:g}")
     print(f"encoder {b.encoder['repo']} @ {b.encoder['revision']} (not included; fetch-encoder downloads it)")
     for name in extra:
         print(f"  note: extra file not in bundle.json: {name}")

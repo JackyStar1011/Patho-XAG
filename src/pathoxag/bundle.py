@@ -2,9 +2,11 @@
 
 models/pathoxag-v1/
   bundle.json                      manifest: SHA256 and size of every file, encoder revision and hashes,
-                                   seeds, decision-rule version, data hashes
+                                   seeds, decision-rule version, data hashes, RQ4 evidence settings
   checkpoints/transmil_s<seed>.pt  the 5 RQ3 best.pt files, byte for byte
   final_model.json, calibration.json, thresholds.json, tissue_gate.json, decision_rule.json
+  rq4_tau.json, rq4_config.json    from model version 1.1.0 (Phần G): tau, winning method, top-k and the
+                                   frozen RQ4 protocol, needed by the Engine to verify evidence
   README.md
 
 load() checks every file against bundle.json before anything uses it. Virchow2 weights are not
@@ -54,10 +56,32 @@ def check(path):
         rule = json.loads((path / "decision_rule.json").read_text(encoding="utf-8"))
         if rule.get("version") != manifest["decision"]["version"]:
             problems.append("decision_rule.json version differs from bundle.json")
+        problems += _evidence_problems(path, manifest, rule)
     listed = set(manifest["files"]) | {MANIFEST}
     extra = sorted(p.relative_to(path).as_posix() for p in path.rglob("*")
                    if p.is_file() and p.relative_to(path).as_posix() not in listed)
     return problems, extra
+
+
+def _evidence_problems(path, manifest, rule):
+    """The evidence gate of the decision rule and the RQ4 settings in the bundle must go together."""
+    gate_on = bool(rule["rule"]["evidence"].get("enabled"))
+    record = manifest.get("evidence")
+    if bool(manifest["decision"].get("evidence_gate_enabled")) != gate_on:
+        return ["decision_rule.json evidence gate differs from bundle.json"]
+    if gate_on and not record:
+        return ["decision rule has the evidence gate on but bundle.json has no RQ4 evidence settings"]
+    if record and not gate_on:
+        return ["bundle.json has RQ4 evidence settings but the decision rule has the evidence gate off"]
+    if not record:
+        return []
+    tau = json.loads((path / record["tau_file"]).read_text(encoding="utf-8"))
+    problems = [f"{record['tau_file']}: {key} differs from bundle.json"
+                for key in ("tau", "winner", "top_k", "min_patch_tissue") if tau.get(key) != record.get(key)]
+    config = json.loads((path / record["config_file"]).read_text(encoding="utf-8"))
+    if config.get("version") != record.get("protocol"):
+        problems.append(f"{record['config_file']}: version differs from bundle.json")
+    return problems
 
 
 class Bundle:
@@ -85,6 +109,15 @@ class Bundle:
     def decision_rule(self):
         """decision_rule.json as written by step 5: version, rule, ..."""
         return self.read_json("decision_rule.json")
+
+    @property
+    def evidence(self):
+        """RQ4 settings for verifying evidence, or None for a bundle built before RQ4 (evidence gate off):
+        dict(tau, winner, top_k, min_patch_tissue, protocol, tau_file=<rq4_tau.json>, config=<rq4_config.json>)."""
+        record = self.manifest.get("evidence")
+        if not record:
+            return None
+        return dict(record, tau_file=self.read_json(record["tau_file"]), config=self.read_json(record["config_file"]))
 
     def ensemble(self, device="cpu"):
         return Ensemble.from_checkpoints(self.checkpoints, self.input_dim, device, self.checkpoints_sha256)
