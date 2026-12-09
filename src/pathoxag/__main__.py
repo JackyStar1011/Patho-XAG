@@ -46,8 +46,10 @@ def cmd_verify_bundle(args):
     size = sum(r["bytes"] for r in b.manifest["files"].values())
     print(f"bundle {b.name} {b.version}: {len(b.manifest['files'])} files, {size / 1e6:.1f} MB, all SHA256 OK")
     print(f"bundle.json sha256 {b.sha256}")
+    advisory = b.manifest["decision"].get("evidence_mode") == "advisory"
     print(f"seeds {b.seeds}; decision rule {b.manifest['decision']['version']}, evidence gate "
-          f"{'on' if b.manifest['decision']['evidence_gate_enabled'] else 'off'}")
+          f"{'on' if b.manifest['decision']['evidence_gate_enabled'] else 'off'}"
+          f"{' (advisory: RQ4 evidence flagged, never used to abstain)' if advisory else ''}")
     ev = b.manifest.get("evidence")
     if ev:
         print(f"evidence (RQ4 {ev['protocol']}): method {ev['winner']}, tau {ev['tau']:.4f}, top-{ev['top_k']} patches "

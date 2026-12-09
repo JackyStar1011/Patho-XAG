@@ -3,6 +3,12 @@
 Order of checks (decision.py): insufficient tissue -> uncertain -> (adenoma without verified
 evidence, once TV2's RQ4 summaries exist). Rerun this step after TV2 delivers
 evidence_summary_val.csv and evidence_summary_test.csv (columns: roi_id, n_verified).
+
+Evidence mode (config evidence_gate.mode, or --evidence-mode):
+  gate      adenoma predictions without verified evidence abstain (no_verified_evidence), as in the proposal
+  advisory  RQ4 evidence is read and reported, and accepted adenoma predictions without verified evidence get
+            evidence_flag = no_verified_evidence in decisions/*.csv, but nobody abstains for it (rule.evidence.enabled
+            stays false). The evaluation also reports what the hard gate would have done (hard_gate_counterfactual).
 """
 import numpy as np
 import pandas as pd
@@ -32,9 +38,12 @@ def evaluate(df, out):
 
 
 def main():
-    args = C.parse_args(__doc__, lambda p: p.add_argument(
-        "--evidence-dir", type=C.Path, default=None,
-        help="Folder with TV2's evidence_summary_val.csv / evidence_summary_test.csv"))
+    def extra(p):
+        p.add_argument("--evidence-dir", type=C.Path, default=None,
+                       help="Folder with TV2's evidence_summary_val.csv / evidence_summary_test.csv")
+        p.add_argument("--evidence-mode", choices=["gate", "advisory"], default=None,
+                       help="default: evidence_gate.mode in config.json (gate when absent)")
+    args = C.parse_args(__doc__, extra)
     sources = {name: args.output / f"{name}.json" for name in ["calibration", "thresholds", "tissue_gate"]}
     for name, path in sources.items():
         C.require(path, f"Run the step that writes {name}.json first.")
@@ -46,9 +55,11 @@ def main():
         for path in evidence_files.values():
             C.require(path, "Expected TV2's summary with columns roi_id,n_verified.")
     cfg = C.CONFIG["evidence_gate"]
+    mode = (args.evidence_mode or cfg.get("mode", "gate")) if evidence_files else None
     rule = dict(temperature=calibration["temperature"], threshold=thresholds["threshold"],
                 delta_logit=thresholds["uncertainty"]["delta_logit"], tissue_min=gate["tissue_min"],
-                evidence=dict(enabled=bool(evidence_files), apply_to=cfg["apply_to"], min_verified=cfg["min_verified"]))
+                evidence=dict(enabled=mode == "gate", apply_to=cfg["apply_to"], min_verified=cfg["min_verified"]))
+    hard = dict(rule, evidence=dict(rule["evidence"], enabled=True))
 
     tissue = C.tissue_table()[["roi_id", "tissue"]]
     reports = {}
@@ -68,17 +79,39 @@ def main():
             table["pred_label" if key == "label" else key] = out[key]
         if n_verified is not None:
             table["n_verified"] = n_verified
+            flagged = (out["decision"] == "accept") & (out["label"] == "adenoma") & (n_verified < cfg["min_verified"])
+            table["evidence_flag"] = np.where(flagged, "no_verified_evidence", "")
+            accepted_adenoma = (out["decision"] == "accept") & (out["label"] == "adenoma")
+            reports[split]["evidence"] = dict(
+                mode=mode, accepted_adenoma=int(accepted_adenoma.sum()),
+                accepted_adenoma_with_verified=int((accepted_adenoma & ~flagged).sum()),
+                accepted_adenoma_without_verified=int(flagged.sum()),
+                share_without_verified=float(flagged.sum() / max(accepted_adenoma.sum(), 1)))
+            if mode == "advisory":
+                reports[split]["hard_gate_counterfactual"] = evaluate(
+                    df, D.decide_many(df.logit_ens, df.tissue, hard, n_verified))
         path = args.output / "decisions" / f"{split}.csv"
         path.parent.mkdir(parents=True, exist_ok=True)
         table.to_csv(path, index=False)
         r = reports[split]
         print(f"{split}: coverage {r['coverage']:.3f}, abstain {r['abstain_by_reason']}, accepted sens "
               f"{r['accepted']['sensitivity']:.4f} spec {r['accepted']['specificity']:.4f} acc {r['accepted']['accuracy']:.4f}")
+        if "evidence" in r:
+            e = r["evidence"]
+            print(f"{split}: evidence {e['mode']}: {e['accepted_adenoma_without_verified']} of {e['accepted_adenoma']} accepted "
+                  f"adenoma without verified evidence ({e['share_without_verified']:.3f})")
+        if "hard_gate_counterfactual" in r:
+            h = r["hard_gate_counterfactual"]
+            print(f"{split}: a hard gate would give coverage {h['coverage']:.3f}, abstain {h['abstain_by_reason']}, accepted "
+                  f"sens {h['accepted']['sensitivity']:.4f} spec {h['accepted']['specificity']:.4f}")
 
+    status = {"gate": "enabled", "advisory": "advisory: RQ4 evidence reported and flagged, not used to abstain",
+              None: "pending: rerun with --evidence-dir after TV2's RQ4"}[mode]
     C.save_json(args.output / "decision_rule.json", dict(
         version=D.VERSION, rule=rule, uncertain_band_probability=D.band(rule),
         order=["insufficient_tissue", "uncertain", "no_verified_evidence"],
-        evidence_status="enabled" if evidence_files else "pending: rerun with --evidence-dir after TV2's RQ4",
+        evidence_mode=mode, evidence_mode_reason=cfg.get("mode_reason") if mode == "advisory" else None,
+        evidence_status=status,
         sources={n: C.sha256(p) for n, p in sources.items()},
         evidence_sources={s: C.sha256(p) for s, p in evidence_files.items()},
         evaluation=reports))

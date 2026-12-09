@@ -25,6 +25,7 @@ def select(args):
     pred = C.read_predictions(args.output, "test", ["logit_ens"])
     dec = dec.merge(pred[["roi_id"] + [f"logit_s{s}" for s in C.CONFIG["seeds"]]], on="roi_id")
     correct = (dec.pred_label == "adenoma").astype(int) == dec.label
+    flag = dec["evidence_flag"].fillna("") if "evidence_flag" in dec else pd.Series("", index=dec.index)
     groups = {
         "accept_adenoma_correct": (dec.decision == "accept") & (dec.pred_label == "adenoma") & correct,
         "accept_normal_correct": (dec.decision == "accept") & (dec.pred_label == "normal") & correct,
@@ -32,11 +33,16 @@ def select(args):
         "uncertain": dec.reason == "uncertain",
         "accepted_error": (dec.decision == "accept") & ~correct,
         "no_verified_evidence": dec.reason == "no_verified_evidence",
+        "accept_adenoma_without_verified": (dec.decision == "accept") & (flag == "no_verified_evidence"),
     }
+    counts = dict(cfg["groups"])
+    if rule.get("evidence_mode") == "advisory":  # nobody abstains for evidence: test the advisory flag instead
+        counts["accept_adenoma_without_verified"] = counts.pop("no_verified_evidence")
+    groups = {name: mask for name, mask in groups.items() if name in counts}
     rng = np.random.default_rng(cfg["seed"])
     chosen, shortfall = [], 0
     for name, mask in groups.items():
-        want = cfg["groups"][name] + (shortfall if name == "accept_adenoma_correct" else 0)
+        want = counts[name] + (shortfall if name == "accept_adenoma_correct" else 0)
         pool = dec[mask & ~dec.roi_id.isin([c["roi_id"] for c in chosen])]
         take = pool.iloc[np.sort(rng.choice(len(pool), min(want, len(pool)), replace=False))] if len(pool) else pool
         shortfall += want - len(take)
@@ -54,10 +60,12 @@ def select(args):
             n_verified=None if "n_verified" not in c or pd.isna(c.get("n_verified")) else int(c["n_verified"]),
             expected=dict(label=c["pred_label"], prob_raw=float(c["prob_raw"]),
                           prob_calibrated=float(c["prob_calibrated"]), decision=c["decision"],
-                          abstain_reason=None if pd.isna(c["reason"]) else c["reason"])))
+                          abstain_reason=None if pd.isna(c["reason"]) else c["reason"],
+                          evidence_flag=None if pd.isna(c.get("evidence_flag", None)) or not c.get("evidence_flag")
+                          else c["evidence_flag"])))
     out = dict(version=C.CONFIG["version"], decision_version=D.VERSION, rule=rule["rule"],
                decision_rule_sha256=C.sha256(rule_file), prob_tolerance=cfg["prob_tolerance"],
-               evidence_status=rule["evidence_status"], cases=cases)
+               evidence_status=rule["evidence_status"], evidence_mode=rule.get("evidence_mode"), cases=cases)
     path = args.output / "regression/expected_final.json"
     C.save_json(path, out)
     pd.DataFrame([{k: v for k, v in c.items() if k not in ("logits", "expected")} | c["expected"] for c in cases]).to_csv(

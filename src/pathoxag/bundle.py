@@ -63,16 +63,25 @@ def check(path):
     return problems, extra
 
 
+def evidence_mode(rule_file):
+    """'gate' (abstain without verified evidence), 'advisory' (RQ4 evidence flagged, no abstention) or None (no RQ4)."""
+    gate_on = bool(rule_file["rule"]["evidence"].get("enabled"))
+    return rule_file.get("evidence_mode") or ("gate" if gate_on else None)
+
+
 def _evidence_problems(path, manifest, rule):
-    """The evidence gate of the decision rule and the RQ4 settings in the bundle must go together."""
+    """The evidence mode of the decision rule and the RQ4 settings in the bundle must go together."""
     gate_on = bool(rule["rule"]["evidence"].get("enabled"))
+    mode = evidence_mode(rule)
     record = manifest.get("evidence")
     if bool(manifest["decision"].get("evidence_gate_enabled")) != gate_on:
         return ["decision_rule.json evidence gate differs from bundle.json"]
-    if gate_on and not record:
-        return ["decision rule has the evidence gate on but bundle.json has no RQ4 evidence settings"]
-    if record and not gate_on:
-        return ["bundle.json has RQ4 evidence settings but the decision rule has the evidence gate off"]
+    if manifest["decision"].get("evidence_mode", mode if mode != "advisory" else None) != mode:
+        return ["decision_rule.json evidence_mode differs from bundle.json"]
+    if mode in ("gate", "advisory") and not record:
+        return [f"decision rule uses RQ4 evidence ({mode}) but bundle.json has no RQ4 evidence settings"]
+    if record and mode not in ("gate", "advisory"):
+        return ["bundle.json has RQ4 evidence settings but the decision rule does not use RQ4 evidence"]
     if not record:
         return []
     tau = json.loads((path / record["tau_file"]).read_text(encoding="utf-8"))

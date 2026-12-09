@@ -97,11 +97,14 @@ là đường dẫn tuyệt đối trên máy (`C:\...`, `/home/...`).
 - `not_computed`: chỉ có dự đoán (trước khi có RQ4, hoặc chạy hàng loạt chế độ nhanh). Khi đó
   `evidence` = [], `faithfulness` = null, `maps` toàn null. Không dùng được khi cổng bằng chứng đang bật.
 
-Phần G bật cổng bằng chứng trong quy tắc quyết định và tạo lại model bundle (bản 1.1.0). Khối
-`decision_rule` của contract ghi đúng quy tắc **đã áp dụng** cho contract đó: contract chỉ có dự đoán
-(`python -m pathoxag predict`, `evidence_status` = `not_computed`) luôn có `evidence_gate.enabled` = false,
-kèm một dòng `warnings` nói rằng cổng bằng chứng của bundle chưa được áp dụng vì chưa tính bằng chứng;
-Engine đầy đủ (Phần H) tính bằng chứng rồi mới áp cổng (`enabled` = true, `evidence_status` = `computed`).
+Khối `decision_rule` của contract ghi đúng quy tắc **đã áp dụng** cho contract đó. Phần G (RQ4 rq4-v1) cho
+thấy chỉ khoảng 11% dự đoán adenoma có bằng chứng qua τ; cổng cứng sẽ từ chối khoảng 9/10 ca adenoma. Vì vậy
+quy tắc decision-v1 dùng cổng bằng chứng ở **chế độ tư vấn** (`evidence_mode` = `advisory` trong
+`decision_rule.json` của bundle 1.1.0): `evidence_gate.enabled` = false trong mọi contract, không ca nào bị từ
+chối vì thiếu bằng chứng. Engine đầy đủ (Phần H) vẫn tính bằng chứng (`evidence_status` = `computed`, từng mục
+có `verified`) và, với dự đoán adenoma được chấp nhận mà không mục nào `verified`, thêm vào `warnings` một dòng
+bắt đầu bằng `no_verified_evidence:` để người đọc xem lại. Contract chỉ có dự đoán (`python -m pathoxag
+predict`, `evidence_status` = `not_computed`) có một dòng `warnings` nói rằng bằng chứng chưa được tính.
 
 ## Quy tắc phiên bản
 

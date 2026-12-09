@@ -35,6 +35,7 @@ class Predictor:
         self.device = device
         rule_file = self.bundle.decision_rule
         self.rule_version, self.rule = rule_file["version"], rule_file["rule"]
+        self.evidence_mode = rule_file.get("evidence_mode")
         # rule applied without evidence (prediction only): the bundle rule with the evidence gate off
         self.prediction_only_rule = dict(self.rule, evidence=dict(self.rule["evidence"], enabled=False))
         self.ensemble = self.bundle.ensemble(device)
@@ -81,6 +82,9 @@ class Predictor:
             warnings.append(f"prediction only: evidence was not computed, so the evidence gate of {self.rule_version} "
                             "was not applied; an adenoma accepted here may be abstained (no_verified_evidence) by "
                             "the full Engine")
+        elif self.evidence_mode == "advisory":
+            warnings.append(f"prediction only: evidence was not computed; in {self.rule_version} RQ4 evidence is advisory "
+                            "(the full Engine flags an adenoma without verified evidence but never abstains for it)")
         else:
             warnings.append("evidence gate disabled: decision uses tissue and uncertainty only (RQ4 pending)")
         contract = K.assemble(

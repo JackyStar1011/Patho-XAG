@@ -155,9 +155,9 @@ class BundleTests(unittest.TestCase):
             predictor.analyze_bytes(image.read_bytes(), "x", features=features[:, :100])
 
 
-def make_gated(folder, final):
-    """Phần G inputs: the decision rule with the evidence gate on and a committed-like RQ4 summary."""
-    gated, summary = folder / "final_gated", folder / "rq4" / "summary"
+def make_gated(folder, final, mode="gate"):
+    """Phần G inputs: the decision rule made with RQ4 evidence (hard gate or advisory) and a committed-like RQ4 summary."""
+    gated, summary = folder / f"final_{mode}", folder / f"rq4_{mode}" / "summary"
     shutil.copytree(final, gated)
     summary.mkdir(parents=True)
     config = json.loads((ROOT / "experiments/rq4/config.json").read_text(encoding="utf-8"))
@@ -169,8 +169,8 @@ def make_gated(folder, final):
     results = dict(version=config["version"], smoke=False, flags=[], tau=tau["tau"], winner="X1",
                    config_sha256=hashlib.sha256(json.dumps(config, sort_keys=True).encode()).hexdigest())
     (summary / "rq4_results.json").write_text(json.dumps(results), encoding="utf-8")
-    rule = dict(version="decision-v1", rule=dict(RULE, evidence=dict(RULE["evidence"], enabled=True)),
-                evidence_status="enabled", evidence_sources=sources)
+    rule = dict(version="decision-v1", rule=dict(RULE, evidence=dict(RULE["evidence"], enabled=mode == "gate")),
+                evidence_mode=mode, evidence_status="enabled" if mode == "gate" else "advisory", evidence_sources=sources)
     (gated / "decision_rule.json").write_text(json.dumps(rule), encoding="utf-8")
     return gated, summary
 
@@ -266,6 +266,37 @@ class EvidenceBundleTests(unittest.TestCase):
         logits = predictor.ensemble.logits(features[None])
         expected = D.decide(logits["ensemble"][0], contract["quality"]["tissue_fraction"], RULE)  # gate off
         self.assertEqual(contract["prediction"]["decision"], expected["decision"])
+
+
+class AdvisoryBundleTests(unittest.TestCase):
+    """Bundle 1.1.0 of the Phần G decision: RQ4 settings included, evidence gate off (advisory)."""
+
+    def test_advisory_bundle(self):
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
+            folder = Path(d)
+            rq3, final = make_inputs(folder)
+            final, summary = make_gated(folder, final, mode="advisory")
+            out = folder / "models" / "pathoxag-v1"
+            result = run(ROOT / "scripts/build_bundle.py", "--rq3-output", rq3, "--final-dir", final,
+                         "--rq4-summary", summary, "--out", out)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn("(pathoxag-v1 1.1.0, evidence advisory)", result.stdout)
+            bundle = B.load(out)
+            self.assertEqual(bundle.manifest["decision"]["evidence_mode"], "advisory")
+            self.assertFalse(bundle.manifest["decision"]["evidence_gate_enabled"])
+            self.assertEqual(bundle.evidence["winner"], "X1")
+            cli = run("-m", "pathoxag", "verify-bundle", "--bundle", out)
+            self.assertEqual(cli.returncode, 0, cli.stdout + cli.stderr)
+            self.assertIn("evidence gate off (advisory", cli.stdout)
+            from PIL import Image
+            from pathoxag.predictor import Predictor
+            rng = np.random.default_rng(7)
+            image = folder / "roi.png"
+            Image.fromarray(rng.integers(0, 256, (1280, 1280, 3), dtype=np.uint8)).save(image)
+            contract, _ = Predictor(out, load_encoder=False).analyze_bytes(
+                image.read_bytes(), "roi", features=rng.normal(size=(25, DIM)).astype(np.float32))
+            K.validate(contract)
+            self.assertTrue(any("advisory" in w for w in contract["warnings"]), contract["warnings"])
 
 
 if __name__ == "__main__":

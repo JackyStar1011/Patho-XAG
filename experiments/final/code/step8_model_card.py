@@ -36,7 +36,28 @@ def mean_ci(row, key):
     return f"{f4(row[key])} (CI95 {f4(lo)}–{f4(hi)})"
 
 
-def evidence_section(rq4_dir):
+def gate_lines(rule):
+    """Item 3 of section 6 and the sentence on how the decision rule uses the evidence, by evidence mode."""
+    mode = rule.get("evidence_mode") or ("gate" if rule["rule"]["evidence"]["enabled"] else None)
+    ev = rule["evaluation"]["test"]
+    if mode == "gate":
+        return ("3. Dự đoán adenoma mà không có bằng chứng nào qua cổng kiểm chứng → từ chối, lý do `no_verified_evidence` "
+                "(đã bật, dùng kết quả RQ4, xem mục 7).",
+                "Dự đoán adenoma không có bằng chứng nào bị từ chối với lý do `no_verified_evidence` (mục 6).")
+    if mode == "advisory":
+        e, h = ev["evidence"], ev["hard_gate_counterfactual"]
+        return ("3. Cổng bằng chứng ở chế độ tư vấn: dự đoán adenoma không có bằng chứng nào qua cổng kiểm chứng vẫn được "
+                "chấp nhận nhưng gắn cờ `no_verified_evidence` để người đọc xem lại (xem mục 7). Trên test có "
+                f"{e['accepted_adenoma_without_verified']}/{e['accepted_adenoma']} ca adenoma được chấp nhận mang cờ này "
+                f"({pct(e['share_without_verified'])}).",
+                "Vì tỉ lệ này thấp, cổng chỉ dùng để tư vấn: nếu từ chối mọi dự đoán adenoma không có bằng chứng thì độ phủ "
+                f"trên test chỉ còn {pct(h['coverage'])} (thay vì {pct(ev['coverage'])}) và độ nhạy trên các ca được chấp nhận "
+                f"là {f4(h['accepted']['sensitivity'])} (thay vì {f4(ev['accepted']['sensitivity'])}).")
+    return ("3. Dự đoán adenoma mà không có bằng chứng nào qua cổng kiểm chứng → từ chối, lý do `no_verified_evidence` "
+            "(chưa bật, chờ RQ4).", "")
+
+
+def evidence_section(rq4_dir, rule=None):
     """Markdown of the RQ4 evidence section, from the committed RQ4 results."""
     results, tau_file = rq4_dir / "summary/rq4_results.json", rq4_dir / "summary/tau.json"
     if not (results.exists() and tau_file.exists()):
@@ -63,7 +84,7 @@ def evidence_section(rq4_dir):
         f"{f4(test['random_insertion_auc'])}.",
         f"- Dự đoán adenoma có ít nhất một bằng chứng đã kiểm chứng: val {pct(gate['val']['adenoma_with_verified'])}, "
         f"test {pct(gate['test']['adenoma_with_verified'])} ({gate['test']['adenoma_predictions']} dự đoán adenoma "
-        f"đủ mô trên test). Dự đoán adenoma không có bằng chứng nào bị từ chối với lý do `no_verified_evidence` (mục 6).",
+        f"đủ mô trên test). " + (gate_lines(rule)[1] if rule else ""),
     ]
     if stab:
         lines.append(f"- Độ ổn định giữa 5 seed trên test: Spearman {f4(stab['spearman'])}, IoU top-{t['top_k']} "
@@ -74,7 +95,8 @@ def evidence_section(rq4_dir):
         counts = ", ".join(f"{LABEL_VI.get(k, k)} {v}" for k, v in lab["labels"].items())
         lo, hi = lab["shortcut_rate_ci95_wilson"]
         lines.append(f"- Kiểm tra bằng mắt {lab['n']} patch bằng chứng chọn ngẫu nhiên trên test: {counts}; tỉ lệ rơi vào "
-                     f"nền, mực hoặc artifact {pct(lab['shortcut_rate'])} (CI95 Wilson {pct(lo)}–{pct(hi)}).")
+                     f"nền, mực hoặc artifact {pct(lab['shortcut_rate'])} (CI95 Wilson {pct(lo)}–{pct(hi)}); người gán và cách gán: "
+                     "`docs/reports/rq4/NHAN_XET.md`.")
     lines.append("- Bằng chứng cho biết vùng ảnh ảnh hưởng tới quyết định của mô hình, không phải vùng tổn thương đã được "
                  "bác sĩ xác nhận; CAMEL không có mặt nạ pixel nên chưa đo được định vị.")
     return "\n".join(lines) + "\n"
@@ -128,12 +150,12 @@ def main():
 ## 6. Quy tắc quyết định ({rule['version']})
 1. Lượng mô trung bình < {num(gate['tissue_min'])} → từ chối, lý do `insufficient_tissue`.
 2. P(adenoma) đã hiệu chỉnh nằm trong [{f4(rule['uncertain_band_probability'][0])}; {f4(rule['uncertain_band_probability'][1])}) → từ chối, lý do `uncertain` (độ phủ mục tiêu trên val {pct(th['uncertainty']['target_coverage'])}).
-3. Dự đoán adenoma mà không có bằng chứng nào qua cổng kiểm chứng → từ chối, lý do `no_verified_evidence` ({"đã bật, dùng kết quả RQ4, xem mục 7" if rule['rule']['evidence']['enabled'] else "chưa bật, chờ RQ4"}).
+{gate_lines(rule)[0]}
 4. Ngưỡng adenoma: P ≥ {f4(th['threshold'])}, chọn trên val để độ nhạy ≥ {num(th['target_sensitivity'])} (ngưỡng Youden để so sánh: {f4(th['youden_threshold'])}).
 
 Trên test: độ phủ {pct(ev['coverage'])}; số ca từ chối: {', '.join(f"{REASON_VI[k]} {v}" for k, v in ev['abstain_by_reason'].items())}; trên các ca được chấp nhận: độ nhạy {f4(ev['accepted']['sensitivity'])}, độ đặc hiệu {f4(ev['accepted']['specificity'])}, độ chính xác {f4(ev['accepted']['accuracy'])}; bỏ sót {ev['accepted']['missed_adenoma']} ROI adenoma.
 
-{evidence_section(args.rq4_dir)}
+{evidence_section(args.rq4_dir, rule)}
 ## 8. Giới hạn
 - Chỉ huấn luyện và đánh giá trên CAMEL; chưa kiểm chứng ngoài bộ dữ liệu này, chưa độc lập theo bệnh nhân.
 - Lượng mô tự nó đã dự đoán nhãn khá tốt (mục 4), vì vậy bằng chứng cần được kiểm tra không chỉ là "nhiều mô".

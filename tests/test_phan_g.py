@@ -158,6 +158,72 @@ class DecisionsWithoutGateTests(unittest.TestCase):
         self.assertEqual(json.loads(committed.read_text(encoding="utf-8")), R.roi_lists(smoke=False))
 
 
+def run_script(*args):
+    env = dict(os.environ, PYTHONPATH=os.pathsep.join([str(ROOT / "src"), os.environ.get("PYTHONPATH", "")]))
+    return subprocess.run([sys.executable, *map(str, args)], cwd=ROOT, env=env, capture_output=True, text=True)
+
+
+class AdvisoryGateTests(unittest.TestCase):
+    """Phần G decision: the RQ4 evidence gate is advisory (flag, no abstention); the hard gate is reported."""
+
+    @classmethod
+    def setUpClass(cls):
+        import shutil
+        cls.tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+        cls.out, ev = Path(cls.tmp.name) / "final", Path(cls.tmp.name) / "ev"
+        shutil.copytree(ROOT / "docs/reports/final", cls.out)
+        ev.mkdir()
+        rng = np.random.default_rng(3)
+        for split in R.SPLITS:
+            d = pd.read_csv(ROOT / f"docs/reports/final/decisions/{split}.csv")
+            n = (rng.random(len(d)) < 0.12).astype(int)
+            pd.DataFrame(dict(roi_id=d.roi_id, n_verified=n)).to_csv(ev / f"evidence_summary_{split}.csv", index=False)
+        cls.step5 = run_script(ROOT / "experiments/final/code/step5_decision.py", "--output", cls.out, "--evidence-dir", ev)
+        cls.step7 = run_script(ROOT / "experiments/final/code/step7_regression.py", "--output", cls.out)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def test_decisions_unchanged_and_flagged(self):
+        self.assertEqual(self.step5.returncode, 0, self.step5.stdout + self.step5.stderr)
+        self.assertIn("a hard gate would give coverage", self.step5.stdout)
+        rule = json.loads((self.out / "decision_rule.json").read_text(encoding="utf-8"))
+        self.assertEqual(rule["evidence_mode"], "advisory")
+        self.assertFalse(rule["rule"]["evidence"]["enabled"])
+        for split in R.SPLITS:
+            new = pd.read_csv(self.out / f"decisions/{split}.csv")
+            old = pd.read_csv(ROOT / f"docs/reports/final/decisions/{split}.csv")
+            self.assertTrue((new.decision == old.decision).all())
+            self.assertTrue((new.reason.fillna("") == old.reason.fillna("")).all())
+            flagged = new.evidence_flag.fillna("") == "no_verified_evidence"
+            expect = (new.decision == "accept") & (new.pred_label == "adenoma") & (new.n_verified < 1)
+            self.assertTrue((flagged == expect).all())
+            ev = rule["evaluation"][split]
+            self.assertEqual(ev["evidence"]["accepted_adenoma_without_verified"], int(flagged.sum()))
+            hard = ev["hard_gate_counterfactual"]
+            self.assertEqual(hard["abstain_by_reason"]["no_verified_evidence"], int(flagged.sum()))
+            self.assertLess(hard["coverage"], ev["coverage"])
+
+    def test_regression_set_tests_the_flag(self):
+        self.assertEqual(self.step7.returncode, 0, self.step7.stdout + self.step7.stderr)
+        expected = json.loads((self.out / "regression/expected_final.json").read_text(encoding="utf-8"))
+        self.assertEqual(expected["evidence_mode"], "advisory")
+        groups = [c["group"] for c in expected["cases"]]
+        self.assertEqual(len(groups), 20)
+        self.assertEqual(groups.count("accept_adenoma_without_verified"), 2)
+        self.assertNotIn("no_verified_evidence", groups)
+        for c in expected["cases"]:
+            if c["group"] == "accept_adenoma_without_verified":
+                self.assertEqual((c["expected"]["decision"], c["expected"]["evidence_flag"]), ("accept", "no_verified_evidence"))
+
+    def test_model_card_gate_lines(self):
+        rule = json.loads((self.out / "decision_rule.json").read_text(encoding="utf-8"))
+        item, sentence = M.gate_lines(rule)
+        self.assertIn("chế độ tư vấn", item)
+        self.assertIn("độ phủ trên test chỉ còn", sentence)
+
+
 class ModelCardTests(unittest.TestCase):
     def test_evidence_section(self):
         with tempfile.TemporaryDirectory() as d:

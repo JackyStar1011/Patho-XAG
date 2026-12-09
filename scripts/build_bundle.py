@@ -7,10 +7,10 @@
 Inputs: the 5 checkpoints from the RQ3 output (runs/virchow2_s<seed>/best.pt; path from
 experiments/final/local_paths.json, "rq3_output") and the final-model JSON files committed in
 docs/reports/final. Every checkpoint must have the SHA256 recorded in final_model.json.
-When decision_rule.json has the evidence gate on (Phần G), the RQ4 results committed in
-docs/reports/rq4/summary are required too: tau.json goes into the bundle as rq4_tau.json and
-experiments/rq4/config.json as rq4_config.json, after checking that they are the files the decision
-rule and the RQ4 run used. The model version is then 1.1.0 (1.0.0 without the gate).
+When decision_rule.json was made with the RQ4 evidence (Phần G; evidence_mode "gate" or "advisory"),
+the RQ4 results committed in docs/reports/rq4/summary are required too: tau.json goes into the bundle
+as rq4_tau.json and experiments/rq4/config.json as rq4_config.json, after checking that they are the
+files the decision rule and the RQ4 run used. The model version is then 1.1.0 (1.0.0 without RQ4).
 Virchow2 weights are never copied: the bundle records their revision and hashes only.
 models/ and outputs/ are ignored by Git.
 """
@@ -104,8 +104,11 @@ def build(args):
         C.require(final_dir / name, "Phần B result missing.")
     rule = C.load_json(final_dir / "decision_rule.json")
     gate_on = bool(rule["rule"]["evidence"]["enabled"])
-    extra_files, evidence = rq4_inputs(args, rule) if gate_on else ({}, None)
-    version = args.model_version or ("1.1.0" if gate_on else "1.0.0")
+    mode = rule.get("evidence_mode") or ("gate" if gate_on else None)
+    with_rq4 = mode in ("gate", "advisory")
+    extra_files, evidence = rq4_inputs(args, rule) if with_rq4 else ({}, None)
+    version = args.model_version or ("1.1.0" if with_rq4 else "1.0.0")
+    gate_text = {"gate": "on", "advisory": "advisory: RQ4 evidence flagged, never used to abstain"}.get(mode, "off (RQ4 pending)")
     if args.rq3_output is None:
         raise SystemExit("rq3_output is not set: add it to experiments/final/local_paths.json or pass --rq3-output")
     enc_name, seeds = final["encoder"], final["seeds"]
@@ -140,8 +143,8 @@ def build(args):
     provenance = final["features"]["encoder_provenance"]
     (tmp / "README.md").write_text(README.format(
         name=args.name, version=version, n=len(seeds), seeds=", ".join(map(str, seeds)), rule_version=rule["version"],
-        gate="on" if gate_on else "off (RQ4 pending)",
-        rule_note=" (decision rule rebuilt with RQ4 evidence in Phần G)" if gate_on else "",
+        gate=gate_text,
+        rule_note=" (decision rule rebuilt with RQ4 evidence in Phần G)" if with_rq4 else "",
         evidence_lines=(f"- `rq4_tau.json`, `rq4_config.json`: RQ4 {evidence['protocol']} (tau {evidence['tau']:.4f}, "
                         f"method {evidence['winner']}, top-{evidence['top_k']}); the Engine verifies evidence with them.\n"
                         if evidence else ""),
@@ -154,7 +157,8 @@ def build(args):
         created_at=datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
         description="Frozen Virchow2 + corrected TransMIL, 5-seed mean-logit ensemble, temperature scaling, "
                     "decision rule with tissue and uncertainty gates"
-                    + (" and the RQ4 evidence gate" if gate_on else ""),
+                    + {"gate": " and the RQ4 evidence gate", "advisory": "; RQ4 evidence advisory (flagged, no abstention)"}
+                    .get(mode, ""),
         encoder=dict(name=enc_name, repo=provenance["repo"], revision=provenance["revision"],
                      files_sha256=provenance["files_sha256"],
                      weights_state_sha256=final["features"]["weights_state_sha256"],
@@ -165,7 +169,8 @@ def build(args):
         checkpoints={str(s): dict(file=f"checkpoints/transmil_s{s}.pt", sha256=final["checkpoints"][str(s)]["sha256"],
                                   epoch=final["checkpoints"][str(s)]["epoch"],
                                   best_val_auroc=final["checkpoints"][str(s)]["best_val_auroc"]) for s in seeds},
-        decision=dict(version=rule["version"], file="decision_rule.json", evidence_gate_enabled=gate_on),
+        decision=dict(version=rule["version"], file="decision_rule.json", evidence_gate_enabled=gate_on,
+                      evidence_mode=mode),
         **(dict(evidence=evidence) if evidence else {}),
         preprocessing=dict(version=grid.PREPROCESSING_VERSION, roi_size=grid.ROI_SIZE, grid=grid.GRID,
                            patch_size=grid.PATCH_SIZE, tissue="hsv_saturation_otsu"),
@@ -178,7 +183,7 @@ def build(args):
     tmp.rename(out)
     bundle = B.load(out)  # verifies every file
     size = sum(r["bytes"] for r in files.values())
-    print(f"\nBuilt {out} ({args.name} {version}, evidence gate {'on' if gate_on else 'off'}): "
+    print(f"\nBuilt {out} ({args.name} {version}, evidence {mode or 'pending'}): "
           f"{len(files)} files + bundle.json, {size / 1e6:.1f} MB")
     print(f"bundle.json sha256 {bundle.sha256}")
     print("Verify: all files match bundle.json")

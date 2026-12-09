@@ -15,7 +15,7 @@ máy GPU thuê không phải mang theo cả kết quả RQ3 (khoảng 10 GB). Th
 | Bản | Có từ | Khác biệt |
 |---|---|---|
 | 1.0.0 | việc 18 (Phần D), file `pathoxag-v1.zip` trên Drive | Quy tắc chỉ có cổng mô và vùng bất định |
-| 1.1.0 | việc 28 (Phần G), file `pathoxag-v1-1.1.0.zip` trên Drive | Thêm cổng bằng chứng; thêm `rq4_tau.json`, `rq4_config.json`. Checkpoint không đổi |
+| 1.1.0 | việc 28 (Phần G), file `pathoxag-v1-1.1.0.zip` trên Drive | Quy tắc làm lại với kết quả RQ4, cổng bằng chứng ở chế độ tư vấn (`evidence_mode` = `advisory`: gắn cờ, không từ chối); thêm `rq4_tau.json`, `rq4_config.json`. Quyết định giống hệt bản 1.0.0. Checkpoint không đổi |
 
 Hai bản cùng tên thư mục `models/pathoxag-v1`; `python -m pathoxag verify-bundle` in số phiên bản.
 
@@ -42,8 +42,8 @@ python -m pathoxag predict ẢNH.png --out-dir THƯ_MỤC   # contract chỉ có
 
 ## Khi nào tạo lại
 
-- Phần G bật cổng bằng chứng: commit kết quả RQ4 (`docs/reports/rq4`), chạy lại Phần B bước 5, 7, 8 với
-  `--evidence-dir`, commit `docs/reports/final`, đổi tên thư mục bundle cũ (giữ lại, không xóa), rồi
+- Phần G đưa kết quả RQ4 vào quy tắc (chế độ ghi ở `experiments/final/config.json`, `evidence_gate.mode`):
+  commit kết quả RQ4 (`docs/reports/rq4`), chạy lại Phần B bước 5, 7, 8 với `--evidence-dir`, commit `docs/reports/final`, đổi tên thư mục bundle cũ (giữ lại, không xóa), rồi
   `python scripts/build_bundle.py` (tự lấy bản 1.1.0 và kiểm tra `evidence_summary_*.csv` trong
   `docs/reports/rq4/summary` đúng là file đã dùng để làm quy tắc) và `pack`; đưa zip mới lên Drive
   bên cạnh zip cũ. Checkpoint không đổi.

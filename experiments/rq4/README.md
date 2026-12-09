@@ -78,7 +78,7 @@ hoặc thư mục trong biến `PATHOXAG_VIRCHOW2_DIR`; không bao giờ ghi tok
 ```powershell
 python experiments/rq4/code/collect_for_git.py --labels-only                     # việc 25: kiểm 50 nhãn, in bảng đường tắt
 python experiments/rq4/code/collect_for_git.py --archive-sha256 <mã của rq4_full.tar>   # chép vào docs/reports/rq4
-python experiments/final/code/step5_decision.py --evidence-dir outputs/rq4/full/summary  # việc 26
+python experiments/final/code/step5_decision.py --evidence-dir outputs/rq4/full/summary  # việc 26 (chế độ tư vấn)
 python experiments/final/code/step7_regression.py                                  # việc 27: 20 ROI hồi quy
 python experiments/final/code/step8_model_card.py                                  # việc 27: model card có mục RQ4
 python experiments/final/code/collect_for_git.py                                   # docs/reports/final, docs/MODEL_CARD.md, tests/regression
@@ -92,6 +92,15 @@ thành `.txt` vì `*.log` bị `.gitignore` chặn) vào `docs/reports/rq4/{summ
 `shortcut_labels.json` (đếm nhãn, tỉ lệ đường tắt nền + mực + artifact với khoảng tin cậy Wilson 95%) và `SOURCE.json`
 (mã SHA256 của `rq4_full.tar` trên Drive, danh sách file). Không bao giờ chép `rois/`, `sigma/`, `pixel/` (file
 `.npz`, nằm trong `rq4_full.tar`); dừng nếu `docs/reports/rq4/summary` đã có (chỉ commit một lần).
+
+**Cổng bằng chứng ở chế độ tư vấn (quyết định ngày 09/12/2026, sau khi xem kết quả rq4-v1).** Chỉ 10,2% (val) và
+11,6% (test) dự đoán adenoma có patch qua τ = 0,0516: Δp đo trên thang xác suất bão hòa ở các ca mô hình tự tin, và
+đặc điểm adenoma rải trên nhiều patch nên làm mờ một patch gần như không đổi quyết định. Cổng cứng sẽ đưa độ phủ test
+từ 0,79 xuống khoảng 0,35. Vì vậy `experiments/final/config.json` đặt `evidence_gate.mode` = `advisory`: bước 5 đọc
+bằng chứng RQ4, gắn cờ `evidence_flag` = `no_verified_evidence` cho ca adenoma được chấp nhận mà không có bằng chứng,
+không từ chối ca nào vì thiếu bằng chứng, và ghi kết quả giả định của cổng cứng (`hard_gate_counterfactual`) vào
+`decision_rule.json` để báo cáo. τ và giao thức rq4-v1 giữ nguyên. Kiểm chứng trên thang logit hoặc làm mờ cả nhóm
+top-k patch là hướng cho KLTN.
 
 **Quyết định dùng trong RQ4.** RQ4 rq4-v1 chạy với quy tắc quyết định bản 1 của Phần B (chưa có cổng bằng chứng):
 lớp dự đoán, nhóm ca minh họa, danh sách ROI đều lấy từ đó. Từ Phần G, `docs/reports/final/decisions` có cổng bằng

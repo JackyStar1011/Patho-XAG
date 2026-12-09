@@ -107,6 +107,10 @@ class RegressionTests(unittest.TestCase):
             self.assertEqual(out["decision"], case["expected"]["decision"], case["roi_id"])
             self.assertEqual(out["abstain_reason"], case["expected"]["abstain_reason"], case["roi_id"])
             self.assertAlmostEqual(out["prob_calibrated"], case["expected"]["prob_calibrated"], delta=tol)
+            if self.expected.get("evidence_mode") == "advisory":  # flag = accepted adenoma without verified evidence
+                flagged = (out["decision"] == "accept" and out["label"] == "adenoma"
+                           and case["n_verified"] is not None and case["n_verified"] < rule["evidence"]["min_verified"])
+                self.assertEqual(case["expected"].get("evidence_flag") == "no_verified_evidence", flagged, case["roi_id"])
 
     def test_ensemble_is_mean_of_seed_logits(self):
         for case in self.expected["cases"]:
