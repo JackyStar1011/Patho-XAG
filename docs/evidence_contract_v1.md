@@ -98,7 +98,8 @@ là đường dẫn tuyệt đối trên máy (`C:\...`, `/home/...`).
   `evidence` = [], `faithfulness` = null, `maps` toàn null. Không dùng được khi cổng bằng chứng đang bật.
 
 Khối `decision_rule` của contract ghi đúng quy tắc **đã áp dụng** cho contract đó. Phần G (RQ4 rq4-v1) cho
-thấy chỉ khoảng 11% dự đoán adenoma có bằng chứng qua τ; cổng cứng sẽ từ chối khoảng 9/10 ca adenoma. Vì vậy
+thấy chỉ khoảng 11% dự đoán adenoma có bằng chứng qua τ; cổng cứng sẽ từ chối 1.058 trong 1.104 ca adenoma được chấp nhận trên test
+(độ phủ test 0,307 thay vì 0,791). Vì vậy
 quy tắc decision-v1 dùng cổng bằng chứng ở **chế độ tư vấn** (`evidence_mode` = `advisory` trong
 `decision_rule.json` của bundle 1.1.0): `evidence_gate.enabled` = false trong mọi contract, không ca nào bị từ
 chối vì thiếu bằng chứng. Engine đầy đủ (Phần H) vẫn tính bằng chứng (`evidence_status` = `computed`, từng mục

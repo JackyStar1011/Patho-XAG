@@ -31,7 +31,7 @@
     "min_verified": 1,
     "mode": "advisory",
     "mode_decided": "2026-12-09, Phần G, after RQ4 rq4-v1",
-    "mode_reason": "RQ4 rq4-v1: only 10.2% (val) and 11.6% (test) of adenoma predictions have a patch whose single-patch blur drop reaches tau = 0.0516; a hard gate would abstain on about 9 in 10 accepted adenoma ROIs (test coverage about 0.35 instead of 0.79). The gate is therefore advisory: RQ4 evidence is computed, reported and flagged, but not used to abstain. 'gate' restores the hard gate of the proposal."
+    "mode_reason": "RQ4 rq4-v1: only 10.2% (val) and 11.6% (test) of adenoma predictions have a patch whose single-patch blur drop reaches tau = 0.0516; a hard gate would abstain on 1058 of 1104 accepted adenoma ROIs on test (coverage 0.307 instead of 0.791; val 1027 of 1075, coverage 0.358 instead of 0.832). The gate is therefore advisory: RQ4 evidence is computed, reported and flagged, but not used to abstain. 'gate' restores the hard gate of the proposal."
   },
   "data_checks": {
     "near_blank_levels": [0.02, 0.05, 0.10],

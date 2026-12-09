@@ -95,8 +95,9 @@ thành `.txt` vì `*.log` bị `.gitignore` chặn) vào `docs/reports/rq4/{summ
 
 **Cổng bằng chứng ở chế độ tư vấn (quyết định ngày 09/12/2026, sau khi xem kết quả rq4-v1).** Chỉ 10,2% (val) và
 11,6% (test) dự đoán adenoma có patch qua τ = 0,0516: Δp đo trên thang xác suất bão hòa ở các ca mô hình tự tin, và
-đặc điểm adenoma rải trên nhiều patch nên làm mờ một patch gần như không đổi quyết định. Cổng cứng sẽ đưa độ phủ test
-từ 0,79 xuống khoảng 0,35. Vì vậy `experiments/final/config.json` đặt `evidence_gate.mode` = `advisory`: bước 5 đọc
+đặc điểm adenoma rải trên nhiều patch nên làm mờ một patch gần như không đổi quyết định. Cổng cứng sẽ từ chối 1.058 trong
+1.104 ca adenoma được chấp nhận trên test, đưa độ phủ test từ 0,791 xuống 0,307 (val: 1.027 trong 1.075, độ phủ 0,832
+xuống 0,358). Vì vậy `experiments/final/config.json` đặt `evidence_gate.mode` = `advisory`: bước 5 đọc
 bằng chứng RQ4, gắn cờ `evidence_flag` = `no_verified_evidence` cho ca adenoma được chấp nhận mà không có bằng chứng,
 không từ chối ca nào vì thiếu bằng chứng, và ghi kết quả giả định của cổng cứng (`hard_gate_counterfactual`) vào
 `decision_rule.json` để báo cáo. τ và giao thức rq4-v1 giữ nguyên. Kiểm chứng trên thang logit hoặc làm mờ cả nhóm
