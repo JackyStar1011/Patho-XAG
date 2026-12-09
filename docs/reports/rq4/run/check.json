@@ -1,0 +1,93 @@
+{
+  "rows": [
+    {
+      "item": "python",
+      "status": "OK",
+      "detail": "3.12.3"
+    },
+    {
+      "item": "pathoxag",
+      "status": "OK",
+      "detail": "0.2.0 (need >= 0.2.0: pip install -e . again)"
+    },
+    {
+      "item": "modules",
+      "status": "OK",
+      "detail": "pathoxag.evidence, scipy, matplotlib"
+    },
+    {
+      "item": "config",
+      "status": "OK",
+      "detail": "rq4-v1, sha256 0ded1818a0f1"
+    },
+    {
+      "item": "viec 19 (masks)",
+      "status": "OK",
+      "detail": "survey masks_found=False, config localization.enabled=False"
+    },
+    {
+      "item": "bundle",
+      "status": "OK",
+      "detail": "intact"
+    },
+    {
+      "item": "Virchow2 weights",
+      "status": "OK",
+      "detail": "/workspace/hf_cache/hub/models--paige-ai--Virchow2/snapshots/3158645804b69e3f3bc4439d4116edddf0840a72 (hashes match RQ3)"
+    },
+    {
+      "item": "RQ3 features",
+      "status": "OK",
+      "detail": "/workspace/rq3_extract/rq3 (451 shards, 14401 ROI)"
+    },
+    {
+      "item": "Phan B val",
+      "status": "OK",
+      "detail": "2165 ROI (decisions + predictions)"
+    },
+    {
+      "item": "Phan B test",
+      "status": "OK",
+      "detail": "2185 ROI (decisions + predictions)"
+    },
+    {
+      "item": "CAMEL_dedup",
+      "status": "OK",
+      "detail": "4350 images needed, 0 missing, 0 of 10 sampled differ"
+    },
+    {
+      "item": "ROI lists",
+      "status": "OK",
+      "detail": "val 2165, test 2185, pixel 206, sigma 100, encode_check 20, illustrative 6"
+    },
+    {
+      "item": "GPU",
+      "status": "OK",
+      "detail": "NVIDIA GeForce RTX 3090, 25 GB"
+    },
+    {
+      "item": "disk",
+      "status": "OK",
+      "detail": "55 GB free in /workspace/Patho-XAG/outputs/rq4 (need about 5.0 GB)"
+    },
+    {
+      "item": "device",
+      "status": "OK",
+      "detail": "cuda"
+    }
+  ],
+  "passed": true,
+  "provenance": {
+    "rq4_version": "rq4-v1",
+    "config_sha256": "0ded1818a0f1242e513a1d3696c13103221bde0a67849f9c9024541656609971",
+    "git_commit": "9bddc8312684e9ae0f9fc149734e8bf61fb18133",
+    "package_version": "0.2.0",
+    "bundle_sha256": "f4782b8c5ab7f1b871907b3f4660a4eb589643b03353b8f13a097a70f910a146",
+    "encoder_revision": "3158645804b69e3f3bc4439d4116edddf0840a72",
+    "python": "3.12.3",
+    "torch": "2.4.1+cu121",
+    "device": "cuda",
+    "gpu": "NVIDIA GeForce RTX 3090",
+    "created_at": "2026-12-08T18:38:36+00:00"
+  }
+}

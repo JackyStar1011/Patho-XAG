@@ -1,0 +1,9 @@
+{
+  "tau": 0.05160931624121312,
+  "percentile": 95,
+  "draws": 42900,
+  "sigma_px": 10,
+  "winner": "X4",
+  "top_k": 5,
+  "min_patch_tissue": 0.1
+}

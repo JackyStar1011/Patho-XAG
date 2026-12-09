@@ -1,0 +1,50 @@
+{
+  "n": 50,
+  "labels": {
+    "mo": 35,
+    "nen": 11,
+    "muc": 0,
+    "artifact": 0,
+    "khac": 4
+  },
+  "shortcut_labels": [
+    "nen",
+    "muc",
+    "artifact"
+  ],
+  "shortcut": 11,
+  "shortcut_rate": 0.22,
+  "shortcut_rate_ci95_wilson": [
+    0.1275391597021442,
+    0.3524154958125367
+  ],
+  "by_verified": {
+    "verified": {
+      "n": 1,
+      "labels": {
+        "mo": 1,
+        "nen": 0,
+        "muc": 0,
+        "artifact": 0,
+        "khac": 0
+      },
+      "shortcut": 0,
+      "shortcut_rate": 0.0
+    },
+    "not_verified": {
+      "n": 49,
+      "labels": {
+        "mo": 34,
+        "nen": 11,
+        "muc": 0,
+        "artifact": 0,
+        "khac": 4
+      },
+      "shortcut": 11,
+      "shortcut_rate": 0.22448979591836735
+    }
+  },
+  "source": "figures/contact_sheet_labels.csv",
+  "source_sha256": "c46019b207da23ae5677270fe7d4f8b950f5f5639e458f96dbec49ac3d796bb3",
+  "note": "50 evidence patches drawn at random (seed of shortcut_check) from the test top-5 tissue patches of the winning method, labelled by eye before reading dp and V"
+}
