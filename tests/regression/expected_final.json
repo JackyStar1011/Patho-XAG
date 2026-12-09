@@ -1,0 +1,521 @@
+{
+  "version": "final-v1",
+  "decision_version": "decision-v1",
+  "rule": {
+    "temperature": 1.0184286001429521,
+    "threshold": 0.4033681492655724,
+    "delta_logit": 2.0414118737846554,
+    "tissue_min": 0.05,
+    "evidence": {
+      "enabled": false,
+      "apply_to": "adenoma_predictions",
+      "min_verified": 1
+    }
+  },
+  "decision_rule_sha256": "daca337e2f115141c9ff5224b2da7b08c0f05d3f07f0b13a516b2e89413f23e8",
+  "prob_tolerance": 0.001,
+  "evidence_status": "advisory: RQ4 evidence reported and flagged, not used to abstain",
+  "evidence_mode": "advisory",
+  "cases": [
+    {
+      "roi_id": "image_000082_10240_12800",
+      "group": "accept_adenoma_correct",
+      "path": "patches-2/image_000082_10240_12800.png",
+      "file_sha256": "c3dcef21371041644bd0b9565f15fc80c8d8bccbc11fb4dfca0928c06cb1a6c2",
+      "label": 1,
+      "tissue": 0.8224627685546875,
+      "logits": {
+        "42": 6.0208048820495605,
+        "43": 4.569765090942383,
+        "44": 6.579242706298828,
+        "45": 5.090202331542969,
+        "46": 8.264013290405273
+      },
+      "logit_ens": 6.104805660247803,
+      "n_verified": 0,
+      "expected": {
+        "label": "adenoma",
+        "prob_raw": 0.9977728561248936,
+        "prob_calibrated": 0.9975133730330764,
+        "decision": "accept",
+        "abstain_reason": null,
+        "evidence_flag": "no_verified_evidence"
+      }
+    },
+    {
+      "roi_id": "image_000136_17920_1280",
+      "group": "accept_adenoma_correct",
+      "path": "patches-4/image_000136_17920_1280.png",
+      "file_sha256": "72794c33f8e0e0ad07f76057514f33fec054d3dbee21bff20eb4e69241f04a1d",
+      "label": 1,
+      "tissue": 0.051953125,
+      "logits": {
+        "42": 2.8461079597473145,
+        "43": 1.3976097106933594,
+        "44": 4.202875137329102,
+        "45": 1.2695257663726809,
+        "46": 1.5592892169952393
+      },
+      "logit_ens": 2.255081558227539,
+      "n_verified": 1,
+      "expected": {
+        "label": "adenoma",
+        "prob_raw": 0.9050879594707312,
+        "prob_calibrated": 0.9015241561097448,
+        "decision": "accept",
+        "abstain_reason": null,
+        "evidence_flag": null
+      }
+    },
+    {
+      "roi_id": "image_000136_17920_8960",
+      "group": "accept_adenoma_correct",
+      "path": "patches-4/image_000136_17920_8960.png",
+      "file_sha256": "e565ee146f822679a27b35d8db8d03615e42bb5564e18015d08c89c19d0ff3f4",
+      "label": 1,
+      "tissue": 0.7941156005859376,
+      "logits": {
+        "42": 4.372572422027588,
+        "43": 3.813100099563599,
+        "44": 4.868198394775391,
+        "45": 3.472609519958496,
+        "46": 6.332880020141602
+      },
+      "logit_ens": 4.571872091293335,
+      "n_verified": 0,
+      "expected": {
+        "label": "adenoma",
+        "prob_raw": 0.9897672058199568,
+        "prob_calibrated": 0.9888944592564016,
+        "decision": "accept",
+        "abstain_reason": null,
+        "evidence_flag": "no_verified_evidence"
+      }
+    },
+    {
+      "roi_id": "image_000151_28160_12800",
+      "group": "accept_adenoma_correct",
+      "path": "patches-5/image_000151_28160_12800.png",
+      "file_sha256": "49a36dd7a00bc5c6d3148df037d518bf2a864cc10997d6dc830503deb0d8e5a0",
+      "label": 1,
+      "tissue": 0.4689031982421875,
+      "logits": {
+        "42": 2.3518621921539307,
+        "43": 3.072827339172364,
+        "44": 3.420687675476074,
+        "45": 2.1672303676605225,
+        "46": 5.5256452560424805
+      },
+      "logit_ens": 3.307650566101074,
+      "n_verified": 0,
+      "expected": {
+        "label": "adenoma",
+        "prob_raw": 0.9646903396029646,
+        "prob_calibrated": 0.9625939131338008,
+        "decision": "accept",
+        "abstain_reason": null,
+        "evidence_flag": "no_verified_evidence"
+      }
+    },
+    {
+      "roi_id": "image_000164_14080_7680",
+      "group": "accept_adenoma_correct",
+      "path": "patches-5/image_000164_14080_7680.png",
+      "file_sha256": "e47917c5182874218d0a5822132fe0107794a5bcce9f786a36e3c464871fa971",
+      "label": 1,
+      "tissue": 0.8737939453125,
+      "logits": {
+        "42": 4.193519592285156,
+        "43": 2.962190628051758,
+        "44": 4.370531558990479,
+        "45": 3.330092668533325,
+        "46": 7.10759973526001
+      },
+      "logit_ens": 4.392786836624145,
+      "n_verified": 0,
+      "expected": {
+        "label": "adenoma",
+        "prob_raw": 0.9877848368525338,
+        "prob_calibrated": 0.9867875966364372,
+        "decision": "accept",
+        "abstain_reason": null,
+        "evidence_flag": "no_verified_evidence"
+      }
+    },
+    {
+      "roi_id": "image_000038_37120_40960",
+      "group": "accept_normal_correct",
+      "path": "patches-1/image_000038_37120_40960.png",
+      "file_sha256": "23ed9a9b6b261eb70c3e67462b141092b51db0d478aab480841bb7eeefeb7000",
+      "label": 0,
+      "tissue": 0.0811187744140625,
+      "logits": {
+        "42": -2.8842928409576416,
+        "43": -2.8032655715942383,
+        "44": -3.8129401206970215,
+        "45": -3.465429306030273,
+        "46": -1.7119040489196775
+      },
+      "logit_ens": -2.9355663776397707,
+      "n_verified": 1,
+      "expected": {
+        "label": "normal",
+        "prob_raw": 0.0504231352363,
+        "prob_calibrated": 0.0530281272358584,
+        "decision": "accept",
+        "abstain_reason": null,
+        "evidence_flag": null
+      }
+    },
+    {
+      "roi_id": "image_000151_33280_5120",
+      "group": "accept_normal_correct",
+      "path": "patches-5/image_000151_33280_5120.png",
+      "file_sha256": "23dfac241011bf83f40db2eae25eb9f31cf8111d685b1e7c2222322a371d1078",
+      "label": 0,
+      "tissue": 0.0552410888671875,
+      "logits": {
+        "42": -3.459549903869629,
+        "43": -3.9182088375091553,
+        "44": -4.486618995666504,
+        "45": -4.584084987640381,
+        "46": -3.739676952362061
+      },
+      "logit_ens": -4.037627935409546,
+      "n_verified": 0,
+      "expected": {
+        "label": "normal",
+        "prob_raw": 0.017333513871267,
+        "prob_calibrated": 0.0186228681803544,
+        "decision": "accept",
+        "abstain_reason": null,
+        "evidence_flag": null
+      }
+    },
+    {
+      "roi_id": "image_000151_49920_21760",
+      "group": "accept_normal_correct",
+      "path": "patches-5/image_000151_49920_21760.png",
+      "file_sha256": "baf927f7e35cd4d4adb199e5686e254cc68dcf369ed436704a7b5289fff04905",
+      "label": 0,
+      "tissue": 0.0850360107421875,
+      "logits": {
+        "42": -4.7476115226745605,
+        "43": -5.375932693481445,
+        "44": -5.642598628997803,
+        "45": -5.424248695373535,
+        "46": -5.7933526039123535
+      },
+      "logit_ens": -5.396748828887939,
+      "n_verified": 0,
+      "expected": {
+        "label": "normal",
+        "prob_raw": 0.0045108490555951,
+        "prob_calibrated": 0.0049712815007647,
+        "decision": "accept",
+        "abstain_reason": null,
+        "evidence_flag": null
+      }
+    },
+    {
+      "roi_id": "image_000151_5120_21760",
+      "group": "accept_normal_correct",
+      "path": "patches-5/image_000151_5120_21760.png",
+      "file_sha256": "5c905ecb36f9658e4f83b7f376454385802adf8d149766f4a780f580610f4052",
+      "label": 0,
+      "tissue": 0.4706072998046875,
+      "logits": {
+        "42": -3.9045658111572266,
+        "43": -3.908091545104981,
+        "44": -4.190432548522949,
+        "45": -3.74790620803833,
+        "46": -4.190752983093262
+      },
+      "logit_ens": -3.9883498191833495,
+      "n_verified": 0,
+      "expected": {
+        "label": "normal",
+        "prob_raw": 0.0181931433872024,
+        "prob_calibrated": 0.0195280890950206,
+        "decision": "accept",
+        "abstain_reason": null,
+        "evidence_flag": null
+      }
+    },
+    {
+      "roi_id": "image_000164_6400_19200",
+      "group": "accept_normal_correct",
+      "path": "patches-5/image_000164_6400_19200.png",
+      "file_sha256": "3b664298427f9c65b8240dd1eb912b653a4ff0a5a344ffbeb1842ec620c6b6b8",
+      "label": 0,
+      "tissue": 0.3220611572265625,
+      "logits": {
+        "42": -4.2603278160095215,
+        "43": -3.877546548843384,
+        "44": -4.671602249145508,
+        "45": -3.9483046531677246,
+        "46": -2.885750770568848
+      },
+      "logit_ens": -3.928706407546997,
+      "n_verified": 0,
+      "expected": {
+        "label": "normal",
+        "prob_raw": 0.0192896890807809,
+        "prob_calibrated": 0.0206815282531616,
+        "decision": "accept",
+        "abstain_reason": null,
+        "evidence_flag": null
+      }
+    },
+    {
+      "roi_id": "image_000120_12800_2560",
+      "group": "insufficient_tissue",
+      "path": "patches-3/image_000120_12800_2560.png",
+      "file_sha256": "5686677090280939138994f6d3cba0e0df979b89cc25e3591457d35e86b53916",
+      "label": 1,
+      "tissue": 0.014908447265625,
+      "logits": {
+        "42": 0.2147727906703949,
+        "43": 1.989189624786377,
+        "44": 3.083057403564453,
+        "45": 2.215286493301392,
+        "46": 2.6115951538085938
+      },
+      "logit_ens": 2.022780293226242,
+      "n_verified": 0,
+      "expected": {
+        "label": "adenoma",
+        "prob_raw": 0.8831681914769909,
+        "prob_calibrated": 0.8793381817712996,
+        "decision": "abstain",
+        "abstain_reason": "insufficient_tissue",
+        "evidence_flag": null
+      }
+    },
+    {
+      "roi_id": "image_000127_30720_23040",
+      "group": "insufficient_tissue",
+      "path": "patches-4/image_000127_30720_23040.png",
+      "file_sha256": "b36c118e861d6201574537389c243144e027492b856e7b16f0ee138f796883e0",
+      "label": 1,
+      "tissue": 0.0150897216796875,
+      "logits": {
+        "42": 1.5793877840042114,
+        "43": 2.717994213104248,
+        "44": 3.284626007080078,
+        "45": 3.911787033081055,
+        "46": 4.373861312866211
+      },
+      "logit_ens": 3.1735312700271607,
+      "n_verified": 1,
+      "expected": {
+        "label": "adenoma",
+        "prob_raw": 0.9598259719361946,
+        "prob_calibrated": 0.9575522264764764,
+        "decision": "abstain",
+        "abstain_reason": "insufficient_tissue",
+        "evidence_flag": null
+      }
+    },
+    {
+      "roi_id": "image_000164_25600_1280",
+      "group": "insufficient_tissue",
+      "path": "patches-5/image_000164_25600_1280.png",
+      "file_sha256": "95c8e62ab4da95f53b93e8b6733f39fedf249c9489df2f471f4136bfbaaa3969",
+      "label": 1,
+      "tissue": 0.044798583984375,
+      "logits": {
+        "42": 3.147045612335205,
+        "43": 3.795622110366821,
+        "44": 5.969995975494385,
+        "45": 4.144759654998779,
+        "46": 5.749685764312744
+      },
+      "logit_ens": 4.561421823501587,
+      "n_verified": 0,
+      "expected": {
+        "label": "adenoma",
+        "prob_raw": 0.9896608210989156,
+        "prob_calibrated": 0.98878120179227,
+        "decision": "abstain",
+        "abstain_reason": "insufficient_tissue",
+        "evidence_flag": null
+      }
+    },
+    {
+      "roi_id": "image_000140_52480_38400",
+      "group": "uncertain",
+      "path": "patches-4/image_000140_52480_38400.png",
+      "file_sha256": "b4a2141dc79213d9af25285ed2c974b70e81717016753fa172993b6dd75025f8",
+      "label": 1,
+      "tissue": 0.6651934814453125,
+      "logits": {
+        "42": 0.6818536520004272,
+        "43": 1.2441630363464355,
+        "44": 0.795554518699646,
+        "45": 0.5281365513801575,
+        "46": 2.651261806488037
+      },
+      "logit_ens": 1.1801939129829406,
+      "n_verified": 0,
+      "expected": {
+        "label": "adenoma",
+        "prob_raw": 0.7649826680428293,
+        "prob_calibrated": 0.7611215362043201,
+        "decision": "abstain",
+        "abstain_reason": "uncertain",
+        "evidence_flag": null
+      }
+    },
+    {
+      "roi_id": "image_000151_30720_19200",
+      "group": "uncertain",
+      "path": "patches-5/image_000151_30720_19200.png",
+      "file_sha256": "6ac09847a97a2760e01e4d2f3509db67370a7dcd92ebcf368825dca3c2b2a0c9",
+      "label": 1,
+      "tissue": 0.57274658203125,
+      "logits": {
+        "42": -1.1518980264663696,
+        "43": -0.2433761954307556,
+        "44": 0.5436635613441467,
+        "45": -1.5817935466766355,
+        "46": 3.0709383487701416
+      },
+      "logit_ens": 0.1275068283081054,
+      "n_verified": 0,
+      "expected": {
+        "label": "adenoma",
+        "prob_raw": 0.5318335895739669,
+        "prob_calibrated": 0.531259072521383,
+        "decision": "abstain",
+        "abstain_reason": "uncertain",
+        "evidence_flag": null
+      }
+    },
+    {
+      "roi_id": "image_000164_16640_12800",
+      "group": "uncertain",
+      "path": "patches-5/image_000164_16640_12800.png",
+      "file_sha256": "2bbdbcf54ffeb65e17168c995d5463963c9c1cd71a8f937a2ed3db8151f5d110",
+      "label": 1,
+      "tissue": 0.43686767578125,
+      "logits": {
+        "42": 0.5646612644195557,
+        "43": 1.140980243682861,
+        "44": 1.8771506547927856,
+        "45": -0.1713804006576538,
+        "46": 2.810661792755127
+      },
+      "logit_ens": 1.244414710998535,
+      "n_verified": 1,
+      "expected": {
+        "label": "adenoma",
+        "prob_raw": 0.7763315236681111,
+        "prob_calibrated": 0.7723971896779706,
+        "decision": "abstain",
+        "abstain_reason": "uncertain",
+        "evidence_flag": null
+      }
+    },
+    {
+      "roi_id": "image_000120_7680_8960",
+      "group": "accepted_error",
+      "path": "patches-3/image_000120_7680_8960.png",
+      "file_sha256": "cc95def58d59342a1343397a7faa82ba9be5bf3f4378236938c5e824839c170f",
+      "label": 0,
+      "tissue": 0.7553228759765624,
+      "logits": {
+        "42": 1.7673264741897583,
+        "43": 2.847531080245972,
+        "44": 3.1013803482055664,
+        "45": 2.8190784454345703,
+        "46": 5.021488189697266
+      },
+      "logit_ens": 3.1113609075546265,
+      "n_verified": 0,
+      "expected": {
+        "label": "adenoma",
+        "prob_raw": 0.9573589464229418,
+        "prob_calibrated": 0.9550004972155324,
+        "decision": "accept",
+        "abstain_reason": null,
+        "evidence_flag": "no_verified_evidence"
+      }
+    },
+    {
+      "roi_id": "image_000123_23040_5120",
+      "group": "accepted_error",
+      "path": "patches-4/image_000123_23040_5120.png",
+      "file_sha256": "e6beec84864ea36b78a4fbd72a4afec5fe3ff8358f682e4f935bc6cc34b2c663",
+      "label": 1,
+      "tissue": 0.65358642578125,
+      "logits": {
+        "42": -4.371167182922363,
+        "43": -2.984433174133301,
+        "44": -2.9100563526153564,
+        "45": -3.078209400177002,
+        "46": -3.1426920890808105
+      },
+      "logit_ens": -3.2973116397857667,
+      "n_verified": 0,
+      "expected": {
+        "label": "normal",
+        "prob_raw": 0.0356635310728328,
+        "prob_calibrated": 0.0377733444936044,
+        "decision": "accept",
+        "abstain_reason": null,
+        "evidence_flag": null
+      }
+    },
+    {
+      "roi_id": "image_000082_10240_7680",
+      "group": "accept_adenoma_without_verified",
+      "path": "patches-2/image_000082_10240_7680.png",
+      "file_sha256": "d5f201145dbd30de564b38b82e2c54e0a58705013099cc9809246d439881443c",
+      "label": 1,
+      "tissue": 0.7083489990234375,
+      "logits": {
+        "42": 4.568550109863281,
+        "43": 2.890812397003174,
+        "44": 4.503803730010986,
+        "45": 3.2722182273864746,
+        "46": 7.43470573425293
+      },
+      "logit_ens": 4.534018039703369,
+      "n_verified": 0,
+      "expected": {
+        "label": "adenoma",
+        "prob_raw": 0.9893766221469794,
+        "prob_calibrated": 0.9884787544995918,
+        "decision": "accept",
+        "abstain_reason": null,
+        "evidence_flag": "no_verified_evidence"
+      }
+    },
+    {
+      "roi_id": "image_000082_33280_17920",
+      "group": "accept_adenoma_without_verified",
+      "path": "patches-2/image_000082_33280_17920.png",
+      "file_sha256": "be3d24ff01e31330be9adefba84b75e03c5d8766de9b34403599c4c4a714e72d",
+      "label": 1,
+      "tissue": 0.5081939697265625,
+      "logits": {
+        "42": 5.884789943695068,
+        "43": 4.164481163024902,
+        "44": 5.736122131347656,
+        "45": 5.123101234436035,
+        "46": 8.415853500366211
+      },
+      "logit_ens": 5.864869594573975,
+      "n_verified": 0,
+      "expected": {
+        "label": "adenoma",
+        "prob_raw": 0.9971706349877648,
+        "prob_calibrated": 0.9968548513016476,
+        "decision": "accept",
+        "abstain_reason": null,
+        "evidence_flag": "no_verified_evidence"
+      }
+    }
+  ]
+}
