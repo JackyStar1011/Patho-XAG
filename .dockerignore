@@ -1,0 +1,13 @@
+.git
+.venv
+__pycache__
+*.pyc
+outputs
+models
+hf_cache
+*.zip
+*.tar
+*.npz
+*.h5
+.env
+rclone.conf

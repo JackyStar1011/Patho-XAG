@@ -1,0 +1,7 @@
+-r final.txt
+fastapi==0.115.6
+uvicorn[standard]==0.32.1
+python-multipart==0.0.19
+gradio==5.9.1
+pydantic==2.10.6
+httpx==0.28.1

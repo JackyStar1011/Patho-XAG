@@ -60,3 +60,29 @@ python -m unittest discover -s tests -v
 ```
 
 See [decisions](docs/decisions.md) and [third-party notices](third_party/README.md). experiments/provenance.json records pre-portability source hashes. Raw images, features, model checkpoints and credentials are not distributed.
+
+## Evidence Engine, API, Demo & Docker
+
+Requires `models/pathoxag-v1` (bundle `1.1.0`) and Virchow2 access (`HF_HOME` or `HF_TOKEN`).
+
+### One-command Docker Compose
+
+```bash
+# Windows PowerShell (with pre-fetched Virchow2 cache in D:\TLCN\hf_cache):
+$env:HF_CACHE_DIR = "D:\TLCN\hf_cache"
+docker compose up --build
+
+# GPU (Linux / VM with NVIDIA Container Toolkit):
+HF_CACHE_DIR=/path/to/hf_cache docker compose -f docker-compose.yml -f docker-compose.gpu.yml up --build
+```
+
+- FastAPI REST API: `http://localhost:8000` (`GET /health`, `GET /v1/models`, `POST /v1/analyze`, `POST /v1/analyze/batch`)
+- Gradio Web Demo: `http://localhost:7860`
+
+### CLI
+
+```bash
+python -m pathoxag analyze path/to/roi.png --out-dir outputs/engine
+python -m pathoxag analyze-batch path/to/rois --out-dir outputs/batch
+python -m pathoxag validate outputs/engine/*.json
+```

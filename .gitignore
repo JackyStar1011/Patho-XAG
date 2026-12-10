@@ -5,6 +5,7 @@
 /data/features/
 /data/weights/
 /outputs/
+/demo_samples/
 /runs/
 /checkpoints/
 /mlruns/
